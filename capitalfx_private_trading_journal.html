@@ -1,0 +1,3261 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#030305" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CAPITALFX" />
+  <meta name="application-name" content="CAPITALFX" />
+  <title>CAPITALFX — Private Trading Journal</title>
+  <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23272c3a'/%3E%3Cstop offset='100%25' stop-color='%23090b10'/%3E%3C/linearGradient%3E%3ClinearGradient id='chrome' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='35%25' stop-color='%23e2e8f0'/%3E%3Cstop offset='56%25' stop-color='%2394a3b8'/%3E%3Cstop offset='80%25' stop-color='%23f8fafc'/%3E%3Cstop offset='100%25' stop-color='%2364748b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='16' y='16' width='480' height='480' rx='116' fill='url(%23bg)' stroke='url(%23chrome)' stroke-width='16'/%3E%3Ctext x='256' y='296' text-anchor='middle' font-family='Georgia,Times New Roman,serif' font-weight='700' font-size='154' letter-spacing='10' fill='url(%23chrome)'%3ECFX%3C/text%3E%3C/svg%3E" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
+  <link id="webManifestLink" rel="manifest" href="" />
+  <style>
+    :root {
+      --bg-pitch: #030305;
+      --bg-surface: #0a0b10;
+      --bg-panel: #0e1017;
+      --chrome-border: rgba(203, 213, 225, 0.22);
+      --chrome-border-strong: rgba(226, 232, 240, 0.42);
+      --cool-blue: #38bdf8;
+      --cool-blue-dim: rgba(56, 189, 248, 0.14);
+      --cool-blue-glow: rgba(56, 189, 248, 0.35);
+      --profit-green: #10b981;
+      --profit-dim: rgba(16, 185, 129, 0.15);
+      --loss-red: #ef4444;
+      --loss-dim: rgba(239, 68, 68, 0.15);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --glow-opacity: 0.14;
+      --card-radius: 18px;
+    }
+
+    body.theme-intense {
+      --chrome-border: rgba(226, 232, 240, 0.36);
+      --chrome-border-strong: rgba(248, 250, 252, 0.6);
+      --glow-opacity: 0.22;
+    }
+
+    body.theme-minimal {
+      --chrome-border: rgba(148, 163, 184, 0.16);
+      --chrome-border-strong: rgba(148, 163, 184, 0.3);
+      --glow-opacity: 0.06;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: var(--bg-pitch);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.45;
+    }
+
+    /* Ambient Cool-Blue Lighting */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 50% -12%, rgba(56, 189, 248, var(--glow-opacity)), transparent 58%),
+        radial-gradient(circle at 88% 82%, rgba(14, 165, 233, calc(var(--glow-opacity) * 0.65)), transparent 48%);
+    }
+
+    /* Metallic Silver Chrome Brand Text */
+    .chrome-brand {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 32%, #94a3b8 54%, #f8fafc 78%, #64748b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 8px rgba(255, 255, 255, 0.14));
+      user-select: none;
+    }
+
+    /* Glossy Chrome Panel */
+    .glossy-card {
+      position: relative;
+      background: linear-gradient(155deg, rgba(24, 28, 39, 0.94) 0%, rgba(8, 10, 15, 0.98) 100%);
+      border: 1px solid var(--chrome-border);
+      border-radius: var(--card-radius);
+      box-shadow:
+        0 14px 34px -10px rgba(0, 0, 0, 0.9),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+        inset 0 0 24px rgba(56, 189, 248, 0.03);
+      overflow: hidden;
+    }
+
+    .glossy-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 10%;
+      right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      pointer-events: none;
+    }
+
+    .stat-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      padding: 15px 16px;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 21px;
+      font-weight: 700;
+      margin: 8px 0 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Top Sticky Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(3, 3, 5, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(203, 213, 225, 0.14);
+    }
+
+    .header-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-emblem {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(145deg, #272c3a, #090b10);
+      border: 1px solid rgba(226, 232, 240, 0.38);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        inset 0 -1px 0 rgba(148, 163, 184, 0.2),
+        0 0 16px rgba(56, 189, 248, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-emblem .chrome-brand {
+      letter-spacing: 0.06em;
+      padding-left: 0.06em;
+    }
+
+    .brand-sub {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--cool-blue);
+      box-shadow: 0 0 8px var(--cool-blue);
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(160deg, rgba(30, 36, 50, 0.9), rgba(11, 13, 19, 0.95));
+      border: 1px solid var(--chrome-border);
+      color: #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Main Layout */
+    .main-wrap {
+      position: relative;
+      z-index: 10;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 18px 16px 108px;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeSlide 0.25s ease-out;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .page-title-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .page-title {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    /* Badges & Text Colors */
+    .c-profit { color: var(--profit-green) !important; }
+    .c-loss { color: var(--loss-red) !important; }
+    .c-blue { color: var(--cool-blue) !important; }
+    .c-silver { color: #e2e8f0 !important; }
+    .mono { font-family: var(--font-mono); }
+
+    .badge-active {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--profit-dim);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      color: var(--profit-green);
+      text-transform: uppercase;
+    }
+
+    .badge-curr {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 9px;
+      background: var(--cool-blue-dim);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--cool-blue);
+    }
+
+    .badge-side-buy {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--profit-dim);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      color: var(--profit-green);
+    }
+
+    .badge-side-sell {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--loss-dim);
+      border: 1px solid rgba(239, 68, 68, 0.38);
+      color: var(--loss-red);
+    }
+
+    /* Buttons & Pills */
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 10px;
+      background: rgba(15, 18, 26, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .pill-btn.active {
+      background: var(--cool-blue-dim);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.18);
+    }
+
+    .pill-btn.profit-active {
+      background: var(--profit-dim);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #a7f3d0;
+    }
+
+    .pill-btn.loss-active {
+      background: var(--loss-dim);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fecaca;
+    }
+
+    .chrome-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 13px;
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 52%, #94a3b8 100%);
+      border: 1px solid #ffffff;
+      color: #030305;
+      font-weight: 800;
+      font-size: 12.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255, 255, 255, 0.15);
+      transition: transform 0.15s ease;
+    }
+
+    .chrome-btn:active {
+      transform: scale(0.98);
+    }
+
+    .secondary-btn {
+      padding: 10px 14px;
+      border-radius: 11px;
+      background: rgba(20, 24, 34, 0.95);
+      border: 1px solid var(--chrome-border);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .danger-btn {
+      padding: 11px 14px;
+      border-radius: 11px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Interactive Chart Readout */
+    .chart-readout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      margin: 12px 0 8px;
+      border-radius: 13px;
+      background: rgba(6, 8, 13, 0.88);
+      border: 1px solid rgba(203, 213, 225, 0.18);
+    }
+
+    /* Trading Cards (Journal & Recent) */
+    .trade-card {
+      position: relative;
+      background: linear-gradient(155deg, rgba(20, 24, 34, 0.94), rgba(8, 10, 15, 0.98));
+      border: 1px solid var(--chrome-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+      overflow: hidden;
+    }
+
+    .trade-card:active {
+      transform: scale(0.99);
+    }
+
+    .trade-card.win-accent {
+      border-left: 3px solid var(--profit-green);
+    }
+
+    .trade-card.loss-accent {
+      border-left: 3px solid var(--loss-red);
+    }
+
+    .trade-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .trade-card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    /* Form Controls */
+    .field-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .chrome-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: rgba(6, 8, 13, 0.95);
+      border: 1px solid var(--chrome-border);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .chrome-input:focus {
+      border-color: var(--cool-blue);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16);
+    }
+
+    /* Hidden Native Date-Time Input Triggered by Clean Selector Button */
+    .datetime-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .datetime-hidden-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .selector-btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: linear-gradient(165deg, rgba(22, 26, 38, 0.95), rgba(8, 10, 15, 0.98));
+      border: 1px solid var(--chrome-border);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    /* Settings List Rows */
+    .settings-group {
+      margin-bottom: 18px;
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .settings-row:not(:last-child) {
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .settings-row:active {
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    .settings-row-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .settings-icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: rgba(15, 19, 29, 0.95);
+      border: 1px solid rgba(203, 213, 225, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    /* Option Cards (Currency, Pair, Filter) */
+    .option-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: rgba(9, 11, 17, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      margin-bottom: 9px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .option-card.selected {
+      border-color: var(--cool-blue);
+      background: linear-gradient(155deg, rgba(16, 26, 40, 0.96), rgba(8, 12, 20, 0.98));
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.16);
+    }
+
+    .badge-selected {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--profit-dim);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: var(--profit-green);
+    }
+
+    .badge-choose {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--cool-blue-dim);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--cool-blue);
+    }
+
+    /* Bottom Navigation Dock */
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(5, 6, 10, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(203, 213, 225, 0.18);
+      padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+    }
+
+    .dock-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .nav-item.active {
+      color: var(--cool-blue);
+    }
+
+    .nav-add-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .nav-add-btn {
+      width: 52px;
+      height: 52px;
+      margin-top: -22px;
+      border-radius: 17px;
+      background: linear-gradient(160deg, #ffffff 0%, #cbd5e1 52%, #64748b 100%);
+      border: 1.5px solid #ffffff;
+      color: #030305;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.32), 0 4px 12px rgba(0, 0, 0, 0.8);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .nav-add-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* Modals & Vault Overlay */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.84);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .vault-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.16), #030305 62%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .vault-gate.locked {
+      display: flex;
+    }
+
+    .toast-bar {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 130;
+      background: rgba(14, 18, 28, 0.96);
+      border: 1px solid var(--cool-blue);
+      color: #e0f2fe;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.85);
+    }
+
+    .toast-bar.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Execution Audit 3-Col Alignment */
+    .audit-metric-box {
+      background: rgba(7, 9, 14, 0.9);
+      border: 1px solid rgba(203, 213, 225, 0.16);
+      border-radius: 13px;
+      padding: 11px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .audit-metric-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      margin-bottom: 6px;
+    }
+
+    .audit-metric-val {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    @media print {
+      .top-header, .bottom-dock, .ambient-glow, .modal-backdrop { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .glossy-card, .trade-card { border: 1px solid #ccc !important; background: #fff !important; color: #000 !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow"></div>
+  <div id="toastBar" class="toast-bar">Tersimpan</div>
+
+  <!-- Private Vault Gate -->
+  <div id="vaultGate" class="vault-gate">
+    <div class="glossy-card" style="width:100%;max-width:360px;padding:28px 22px;text-align:center;">
+      <div class="brand-emblem" style="width:54px;height:54px;margin:0 auto 14px;border-radius:16px;">
+        <span class="chrome-brand" style="font-size:16px;">CFX</span>
+      </div>
+      <div class="chrome-brand" style="font-size:21px;margin-bottom:6px;">CAPITALFX</div>
+      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:20px;">Brankas Jurnal Privat Terkunci. Masukkan PIN keamanan untuk membuka akses.</p>
+      <input id="vaultPinInput" type="password" inputmode="numeric" maxlength="8" class="chrome-input" placeholder="••••" style="text-align:center;font-size:20px;letter-spacing:0.35em;margin-bottom:14px;" />
+      <button class="chrome-btn" onclick="unlockVault()">BUKA BRANKAS</button>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-emblem">
+          <span class="chrome-brand" style="font-size:12px;">CFX</span>
+        </div>
+        <div>
+          <div class="chrome-brand" style="font-size:17px;line-height:1.1;">CAPITALFX</div>
+          <div class="brand-sub">
+            <span class="pulse-dot"></span>
+            <span>PRIVATE VAULT • <span id="hdrCurrency">USD</span></span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button class="icon-btn" onclick="togglePrivacyMode()" title="Sembunyikan / Tampilkan Saldo" aria-label="Privacy Mode">
+          <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+        <button class="icon-btn" onclick="lockVaultNow()" title="Kunci Brankas" aria-label="Lock Vault">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="view-section active">
+      <div class="page-title-row">
+        <div>
+          <div class="section-eyebrow" style="margin-bottom:3px;">EXECUTIVE OVERVIEW</div>
+          <h1 class="page-title">Account Dashboard</h1>
+        </div>
+        <span class="badge-active">ACTIVE</span>
+      </div>
+
+      <!-- Total Balance & Net Profit Card -->
+      <div class="glossy-card" style="padding:18px 18px 16px;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <span class="stat-label">TOTAL BALANCE</span>
+          <span id="dashCurrBadge" class="badge-curr">USD</span>
+        </div>
+        <div id="dashBalance" class="mono" style="font-size:30px;font-weight:800;letter-spacing:-0.02em;margin-bottom:14px;">$10,000.00</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid rgba(148,163,184,0.14);">
+          <div>
+            <div class="stat-label" style="margin-bottom:3px;">NET PROFIT</div>
+            <div id="dashNetProfit" class="mono c-profit" style="font-size:16px;font-weight:700;">+$0.00</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="stat-label" style="margin-bottom:3px;">RETURN</div>
+            <div id="dashReturnPct" class="mono c-profit" style="font-size:15px;font-weight:700;">+0.00%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Core Metrics Grid -->
+      <div class="grid-2">
+        <div class="glossy-card stat-card">
+          <div class="stat-label">WIN RATE</div>
+          <div id="dashWinRate" class="stat-val c-silver">0.0%</div>
+          <div id="dashWinSub" class="stat-sub">0W • 0L</div>
+        </div>
+        <div class="glossy-card stat-card">
+          <div class="stat-label">TOTAL TRADES</div>
+          <div id="dashTotalTrades" class="stat-val c-blue">0</div>
+          <div class="stat-sub">Closed Positions</div>
+        </div>
+        <div class="glossy-card stat-card">
+          <div class="stat-label">PROFIT FACTOR</div>
+          <div id="dashProfitFactor" class="stat-val c-blue">0.00</div>
+          <div class="stat-sub">Gross Profit / Loss</div>
+        </div>
+        <div class="glossy-card stat-card">
+          <div class="stat-label">DRAWDOWN</div>
+          <div id="dashDrawdownPct" class="stat-val c-loss">0.00%</div>
+          <div id="dashDrawdownAmt" class="stat-sub">-$0.00 Max DD</div>
+        </div>
+      </div>
+
+      <!-- Performance Chart -->
+      <div class="glossy-card" style="padding:16px;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div>
+            <div class="section-eyebrow" style="margin-bottom:2px;">BALANCE CURVE</div>
+            <div style="font-size:16px;font-weight:700;">Performance Chart</div>
+          </div>
+          <div class="pill-group" id="dashChartRangePills">
+            <button class="pill-btn active" onclick="setDashChartRange('ALL', this)">ALL</button>
+            <button class="pill-btn" onclick="setDashChartRange('10', this)">LAST 10</button>
+            <button class="pill-btn" onclick="setDashChartRange('5', this)">LAST 5</button>
+          </div>
+        </div>
+
+        <!-- Interactive Node Readout -->
+        <div id="dashChartReadout" class="chart-readout">
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+              <span id="dashNodePair" class="mono" style="font-weight:700;font-size:13px;">INITIAL</span>
+              <span id="dashNodeSide" class="badge-curr" style="font-size:9.5px;padding:2px 6px;">START</span>
+            </div>
+            <div id="dashNodeDate" style="font-size:11px;color:var(--text-secondary);">Ketuk titik bulat pada grafik</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Balance: <span id="dashNodeBal" class="mono c-silver">$10,000.00</span></div>
+          </div>
+          <div style="text-align:right;">
+            <div id="dashNodePnl" class="mono c-blue" style="font-size:15px;font-weight:800;margin-bottom:5px;">$10,000.00</div>
+            <button id="dashNodeDetailBtn" class="pill-btn" style="display:none;padding:4px 10px;font-size:10px;" onclick="openSelectedDashNode()">DETAIL</button>
+          </div>
+        </div>
+
+        <div style="width:100%;overflow:hidden;">
+          <svg id="dashCurveSvg" viewBox="0 0 360 190" style="width:100%;height:auto;display:block;"></svg>
+        </div>
+      </div>
+
+      <!-- Recent Trades -->
+      <div class="glossy-card" style="padding:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div>
+            <div class="section-eyebrow" style="margin-bottom:2px;">LATEST HISTORY</div>
+            <div style="font-size:16px;font-weight:700;">Recent Trades</div>
+          </div>
+          <button class="pill-btn" onclick="switchView('journal')">SEMUA</button>
+        </div>
+        <div id="dashRecentList"></div>
+      </div>
+    </section>
+
+    <!-- TRADING JOURNAL -->
+    <section id="view-journal" class="view-section">
+      <div class="page-title-row">
+        <div>
+          <div class="section-eyebrow" style="margin-bottom:3px;">EXECUTION LEDGER</div>
+          <h1 class="page-title">Trading Journal</h1>
+        </div>
+        <button class="pill-btn" onclick="resetJournalFilters()">Reset</button>
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="grid-2">
+        <div class="glossy-card stat-card">
+          <div class="stat-label">TOTAL TRANSAKSI</div>
+          <div id="jrnTotalCount" class="stat-val c-blue">0</div>
+          <div class="stat-sub">Sesuai filter aktif</div>
+        </div>
+        <div class="glossy-card stat-card">
+          <div class="stat-label">NET PROFIT / LOSS</div>
+          <div id="jrnNetPnl" class="stat-val c-profit">+$0.00</div>
+          <div class="stat-sub">Akumulasi bersih</div>
+        </div>
+        <div class="glossy-card stat-card">
+          <div class="stat-label">WIN RATE</div>
+          <div id="jrnWinRate" class="stat-val c-silver">0.0%</div>
+          <div id="jrnWinSub" class="stat-sub">0W • 0L</div>
+        </div>
+        <div class="glossy-card stat-card">
+          <div class="stat-label">TOTAL VOLUME</div>
+          <div id="jrnTotalLot" class="stat-val c-silver">0.00 Lot</div>
+          <div class="stat-sub">Akumulasi ukuran lot</div>
+        </div>
+      </div>
+
+      <!-- Filter Transaksi -->
+      <div class="glossy-card" style="padding:15px;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;">
+          <span class="stat-label">FILTER TRANSAKSI</span>
+          <div class="pill-group">
+            <button id="jrnOutcomeAll" class="pill-btn active" onclick="setJournalOutcome('ALL')">All</button>
+            <button id="jrnOutcomeProfit" class="pill-btn" onclick="setJournalOutcome('PROFIT')">Profit</button>
+            <button id="jrnOutcomeLoss" class="pill-btn" onclick="setJournalOutcome('LOSS')">Loss</button>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label">TANGGAL</label>
+            <button type="button" class="selector-btn" onclick="openJournalDateModal()">
+              <span id="jrnDateLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Semua</span>
+              <span style="font-size:10px;color:var(--text-secondary);">▼</span>
+            </button>
+          </div>
+          <div>
+            <label class="field-label">PAIR</label>
+            <button type="button" class="selector-btn" onclick="openJournalPairModal()">
+              <span id="jrnPairLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Semua</span>
+              <span style="font-size:10px;color:var(--text-secondary);">▼</span>
+            </button>
+          </div>
+          <div>
+            <label class="field-label">DIRECTION</label>
+            <button type="button" class="selector-btn" onclick="openJournalDirModal()">
+              <span id="jrnDirLabel">ALL</span>
+              <span style="font-size:10px;color:var(--text-secondary);">▼</span>
+            </button>
+          </div>
+        </div>
+
+        <input id="jrnSearchInput" type="text" class="chrome-input" placeholder="Cari catatan trading atau setup..." oninput="renderJournal()" />
+      </div>
+
+      <div id="journalCardsList"></div>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section id="view-analytics" class="view-section">
+      <div class="page-title-row">
+        <div>
+          <div class="section-eyebrow" style="margin-bottom:3px;">QUANTITATIVE METRICS</div>
+          <h1 class="page-title">Analytics</h1>
+        </div>
+      </div>
+
+      <!-- Filter Periode & Donut Profit/Loss -->
+      <div class="glossy-card" style="padding:14px;margin-bottom:16px;">
+        <div class="stat-label" style="margin-bottom:9px;">PERIODE ANALISIS</div>
+        <button type="button" class="selector-btn" style="padding:12px 13px;" onclick="openAnalyticsPeriodModal()">
+          <span id="anPeriodLabel" style="font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">All Time</span>
+          <span style="font-size:11px;color:var(--text-secondary);flex-shrink:0;">▼</span>
+        </button>
+        <div id="anCustomDateBox" class="grid-2" style="display:none;margin-top:11px;margin-bottom:0;">
+          <div>
+            <label class="field-label">DARI TANGGAL</label>
+            <input id="anDateStart" type="date" class="chrome-input" onchange="renderAnalytics()" />
+          </div>
+          <div>
+            <label class="field-label">SAMPAI TANGGAL</label>
+            <input id="anDateEnd" type="date" class="chrome-input" onchange="renderAnalytics()" />
+          </div>
+        </div>
+
+        <!-- Donut Chart Persentase Profit vs Loss per Periode -->
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid rgba(148,163,184,0.14);display:flex;align-items:center;gap:16px;">
+          <div style="position:relative;width:126px;height:126px;flex-shrink:0;">
+            <svg id="anDonutSvg" viewBox="0 0 126 126" style="width:126px;height:126px;display:block;transform:rotate(-90deg);">
+              <circle cx="63" cy="63" r="46" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="14"></circle>
+              <circle id="anDonutLossArc" cx="63" cy="63" r="46" fill="none" stroke="#ef4444" stroke-width="14" stroke-dasharray="0 289.03" stroke-linecap="butt"></circle>
+              <circle id="anDonutProfitArc" cx="63" cy="63" r="46" fill="none" stroke="#10b981" stroke-width="14" stroke-dasharray="0 289.03" stroke-linecap="butt"></circle>
+            </svg>
+            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;">
+              <span id="anDonutCenterPct" class="mono" style="font-size:16px;font-weight:800;color:var(--text-primary);line-height:1.1;">0%</span>
+              <span style="font-size:8.5px;font-weight:700;letter-spacing:0.1em;color:var(--text-secondary);margin-top:2px;">PROFIT RATIO</span>
+            </div>
+          </div>
+
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;">
+            <div style="padding:9px 11px;border-radius:11px;background:rgba(7,9,14,0.88);border:1px solid rgba(16,185,129,0.22);display:flex;flex-direction:column;justify-content:center;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span style="width:8px;height:8px;border-radius:3px;background:#10b981;display:inline-block;flex-shrink:0;"></span>
+                  <span style="font-size:9.5px;font-weight:700;letter-spacing:0.08em;color:var(--text-secondary);">PROFIT</span>
+                </div>
+                <span id="anDonutProfitPct" class="mono c-profit" style="font-size:12px;font-weight:800;white-space:nowrap;">0.0%</span>
+              </div>
+              <div id="anDonutProfitAmt" class="mono c-profit" style="width:100%;font-size:clamp(13px, 3.6vw, 15px);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">+$0.00</div>
+            </div>
+
+            <div style="padding:9px 11px;border-radius:11px;background:rgba(7,9,14,0.88);border:1px solid rgba(239,68,68,0.22);display:flex;flex-direction:column;justify-content:center;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span style="width:8px;height:8px;border-radius:3px;background:#ef4444;display:inline-block;flex-shrink:0;"></span>
+                  <span style="font-size:9.5px;font-weight:700;letter-spacing:0.08em;color:var(--text-secondary);">LOSS</span>
+                </div>
+                <span id="anDonutLossPct" class="mono c-loss" style="font-size:12px;font-weight:800;white-space:nowrap;">0.0%</span>
+              </div>
+              <div id="anDonutLossAmt" class="mono c-loss" style="width:100%;font-size:clamp(13px, 3.6vw, 15px);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">-$0.00</div>
+            </div>
+
+            <div id="anDonutCountSub" style="font-size:11px;color:var(--text-muted);text-align:right;">0 Profit • 0 Loss</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PERFORMANCE OVERVIEW -->
+      <div class="section-eyebrow">PERFORMANCE OVERVIEW</div>
+      <div class="grid-2">
+        <div class="glossy-card stat-card">
+          <div class="stat-label">NET P/L</div>
+          <div id="anNetPnl" class="stat-val c-profit">+$0.00</div>
+          <div id="anReturnPct" class="stat-sub">+0.00% Return</div>
+        </div>
+        <div class="glossy-card stat-card">
+          <div class="stat-label">WIN RATE</div>
+          <div id="anWinRate" class="stat-val c-silver">0.0%</div>
+          <div id="anClosedCount" class="stat-sub">0 Closed Trades</div>
+        </div>
+        <div class="glossy-card stat-card">
+          <div class="stat-label">PROFIT FACTOR</div>
+          <div id="anProfitFactor" class="stat-val c-blue">0.00</div>
+          <div class="stat-sub">Gross Profit / Loss</div>
+        </div>
+        <div class="glossy-card stat-card">
+          <div class="stat-label">EXPECTANCY</div>
+          <div id="anExpectancy" class="stat-val c-profit">+$0.00</div>
+          <div class="stat-sub">Rata-rata per trade</div>
+        </div>
+      </div>
+
+      <!-- EQUITY CURVE -->
+      <div class="glossy-card" style="padding:16px;margin-bottom:16px;">
+        <div class="section-eyebrow" style="margin-bottom:2px;">EQUITY CURVE</div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:10px;">Kurva Saldo Tertutup</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <span id="anEqStartBadge" class="badge-curr">Start: $10,000</span>
+          <span id="anEqEndBadge" class="badge-active">End: $10,000</span>
+        </div>
+
+        <div class="chart-readout">
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+              <span id="anNodePair" class="mono" style="font-weight:700;font-size:13px;">INITIAL</span>
+              <span id="anNodeSide" class="badge-curr" style="font-size:9.5px;padding:2px 6px;">START</span>
+            </div>
+            <div id="anNodeDate" style="font-size:11px;color:var(--text-secondary);">Ketuk titik grafik</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Balance: <span id="anNodeBal" class="mono c-silver">$10,000.00</span></div>
+          </div>
+          <div style="text-align:right;">
+            <div id="anNodePnl" class="mono c-blue" style="font-size:15px;font-weight:800;margin-bottom:5px;">$10,000.00</div>
+            <button id="anNodeDetailBtn" class="pill-btn" style="display:none;padding:4px 10px;font-size:10px;" onclick="openSelectedAnNode()">DETAIL</button>
+          </div>
+        </div>
+
+        <svg id="anEquitySvg" viewBox="0 0 360 190" style="width:100%;height:auto;display:block;"></svg>
+      </div>
+
+      <!-- MONTHLY PERFORMANCE -->
+      <div class="glossy-card" style="padding:16px;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div>
+            <div class="section-eyebrow" style="margin-bottom:2px;">MONTHLY PERFORMANCE</div>
+            <div style="font-size:16px;font-weight:700;">Profit, Loss & Perbandingan MoM</div>
+          </div>
+          <div style="display:flex;gap:10px;font-size:11px;">
+            <span class="c-profit">■ Profit</span>
+            <span class="c-loss">■ Loss</span>
+          </div>
+        </div>
+        <svg id="anMonthlySvg" viewBox="0 0 360 165" style="width:100%;height:auto;display:block;margin-bottom:12px;"></svg>
+        <div id="anMonthlyCards"></div>
+      </div>
+
+      <!-- TRADING STATISTICS -->
+      <div class="section-eyebrow">TRADING STATISTICS</div>
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="glossy-card stat-card">
+          <div class="stat-label">AVERAGE WIN</div>
+          <div id="anAvgWin" class="stat-val c-profit">+$0.00</div>
+          <div class="stat-sub">Rata-rata profit</div>
+        </div>
+        <div class="glossy-card stat-card">
+          <div class="stat-label">AVERAGE LOSS</div>
+          <div id="anAvgLoss" class="stat-val c-loss">-$0.00</div>
+          <div class="stat-sub">Rata-rata kerugian</div>
+        </div>
+        <div class="glossy-card stat-card">
+          <div class="stat-label">WINNING TRADES</div>
+          <div id="anWinTrades" class="stat-val c-profit">0</div>
+          <div class="stat-sub">Total posisi profit</div>
+        </div>
+        <div class="glossy-card stat-card">
+          <div class="stat-label">LOSING TRADES</div>
+          <div id="anLossTrades" class="stat-val c-loss">0</div>
+          <div class="stat-sub">Total posisi loss</div>
+        </div>
+        <div class="glossy-card stat-card">
+          <div class="stat-label">RISK/REWARD RATIO</div>
+          <div id="anRrRatio" class="stat-val c-blue">1 : 0.00</div>
+          <div class="stat-sub">Avg Win / Avg Loss</div>
+        </div>
+        <div class="glossy-card stat-card">
+          <div class="stat-label">DRAWDOWN</div>
+          <div id="anMaxDd" class="stat-val c-loss">0.00%</div>
+          <div id="anMaxDdAmt" class="stat-sub">-$0.00 Peak to Valley</div>
+        </div>
+      </div>
+
+      <!-- PAIR PERFORMANCE -->
+      <div class="section-eyebrow">PAIR PERFORMANCE</div>
+      <div id="anPairList"></div>
+    </section>
+
+    <!-- SETTINGS & ACCOUNT -->
+    <section id="view-settings" class="view-section">
+      <div class="page-title-row">
+        <div>
+          <div class="section-eyebrow" style="margin-bottom:3px;">VAULT CONFIGURATION</div>
+          <h1 class="page-title">Settings & Account</h1>
+        </div>
+      </div>
+
+      <!-- USER PROFILE -->
+      <div class="settings-group">
+        <div class="section-eyebrow">USER PROFILE</div>
+        <div class="glossy-card">
+          <div class="settings-row" onclick="openModal('modalPersonalInfo')">
+            <div class="settings-row-left">
+              <div class="settings-icon-box" style="width:46px;height:46px;border-radius:50%;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                </svg>
+              </div>
+              <div>
+                <div id="setProfileName" style="font-size:15.5px;font-weight:700;">Trader Account</div>
+                <div id="setProfileSub" style="font-size:12px;color:var(--text-secondary);margin-bottom:5px;">Private CAPITALFX Member</div>
+                <span class="badge-active" style="font-size:9.5px;padding:2px 8px;">Active</span>
+              </div>
+            </div>
+            <span style="color:var(--text-secondary);font-size:16px;">›</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACCOUNT SETTINGS -->
+      <div class="settings-group">
+        <div class="section-eyebrow">ACCOUNT SETTINGS</div>
+        <div class="glossy-card">
+          <div class="settings-row" onclick="openModal('modalPersonalInfo')">
+            <div class="settings-row-left">
+              <div class="settings-icon-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                </svg>
+              </div>
+              <div>
+                <div style="font-size:14px;font-weight:600;">Personal Information</div>
+                <div style="font-size:11.5px;color:var(--text-secondary);">Nama dan informasi akun</div>
+              </div>
+            </div>
+            <span style="color:var(--text-secondary);font-size:16px;">›</span>
+          </div>
+
+          <div class="settings-row" onclick="openCurrencyModal()">
+            <div class="settings-row-left">
+              <div class="settings-icon-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+                </svg>
+              </div>
+              <div>
+                <div style="font-size:14px;font-weight:600;">Currency Settings</div>
+                <div style="font-size:11.5px;color:var(--text-secondary);">Mata uang utama jurnal (<span id="setCurrLabel" class="c-blue">USD</span>)</div>
+              </div>
+            </div>
+            <span style="color:var(--text-secondary);font-size:16px;">›</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECURITY & PRIVACY -->
+      <div class="settings-group">
+        <div class="section-eyebrow">SECURITY & PRIVACY</div>
+        <div class="glossy-card">
+          <div class="settings-row" onclick="openModal('modalAppSecurity')">
+            <div class="settings-row-left">
+              <div class="settings-icon-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+              </div>
+              <div>
+                <div style="font-size:14px;font-weight:600;">App Security</div>
+                <div style="font-size:11.5px;color:var(--text-secondary);">Password, PIN dan biometrik</div>
+              </div>
+            </div>
+            <span style="color:var(--text-secondary);font-size:16px;">›</span>
+          </div>
+
+          <div class="settings-row" onclick="openModal('modalPrivacy')">
+            <div class="settings-row-left">
+              <div class="settings-icon-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+              </div>
+              <div>
+                <div style="font-size:14px;font-weight:600;">Privacy</div>
+                <div style="font-size:11.5px;color:var(--text-secondary);">Privasi dan akses data</div>
+              </div>
+            </div>
+            <span style="color:var(--text-secondary);font-size:16px;">›</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- DATA MANAGEMENT -->
+      <div class="settings-group">
+        <div class="section-eyebrow">DATA MANAGEMENT</div>
+        <div class="glossy-card">
+          <div class="settings-row" onclick="openModal('modalBackupRestore')">
+            <div class="settings-row-left">
+              <div class="settings-icon-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+                </svg>
+              </div>
+              <div>
+                <div style="font-size:14px;font-weight:600;">Backup & Restore</div>
+                <div style="font-size:11.5px;color:var(--text-secondary);">Cadangkan dan pulihkan jurnal</div>
+              </div>
+            </div>
+            <span style="color:var(--text-secondary);font-size:16px;">›</span>
+          </div>
+
+          <div class="settings-row" onclick="openModal('modalExportHistory')">
+            <div class="settings-row-left">
+              <div class="settings-icon-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+              </div>
+              <div>
+                <div style="font-size:14px;font-weight:600;">Export Trading History</div>
+                <div style="font-size:11.5px;color:var(--text-secondary);">Ekspor CSV dan PDF</div>
+              </div>
+            </div>
+            <span style="color:var(--text-secondary);font-size:16px;">›</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- APPLICATION -->
+      <div class="settings-group">
+        <div class="section-eyebrow">APPLICATION</div>
+        <div class="glossy-card">
+          <div class="settings-row" onclick="openModal('modalAppearance')">
+            <div class="settings-row-left">
+              <div class="settings-icon-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+                </svg>
+              </div>
+              <div>
+                <div style="font-size:14px;font-weight:600;">Appearance</div>
+                <div style="font-size:11.5px;color:var(--text-secondary);">Luxury Chrome theme</div>
+              </div>
+            </div>
+            <span style="color:var(--text-secondary);font-size:16px;">›</span>
+          </div>
+
+          <div class="settings-row" onclick="openModal('modalAbout')">
+            <div class="settings-row-left">
+              <div class="settings-icon-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+                </svg>
+              </div>
+              <div>
+                <div style="font-size:14px;font-weight:600;">About CAPITALFX</div>
+                <div style="font-size:11.5px;color:var(--text-secondary);">Version, credits dan informasi aplikasi</div>
+              </div>
+            </div>
+            <span style="color:var(--text-secondary);font-size:16px;">›</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation Dock -->
+  <nav class="bottom-dock">
+    <div class="dock-inner">
+      <button id="nav-dashboard" class="nav-item active" onclick="switchView('dashboard')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        <span>Dashboard</span>
+      </button>
+
+      <button id="nav-journal" class="nav-item" onclick="switchView('journal')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+        <span>Journal</span>
+      </button>
+
+      <div class="nav-add-wrap">
+        <button class="nav-add-btn" onclick="openAddTradeModal()" aria-label="Add New Trade">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
+      </div>
+
+      <button id="nav-analytics" class="nav-item" onclick="switchView('analytics')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+        </svg>
+        <span>Analytics</span>
+      </button>
+
+      <button id="nav-settings" class="nav-item" onclick="switchView('settings')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>Setting</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Add / Edit Trade Modal -->
+  <div id="modalTradeForm" class="modal-backdrop">
+    <div class="glossy-card modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div>
+          <div class="section-eyebrow" style="margin-bottom:2px;">MANUAL EXECUTION</div>
+          <h2 id="tradeFormTitle" style="font-size:18px;font-weight:700;">ADD NEW TRADE</h2>
+        </div>
+        <button class="icon-btn" onclick="closeModal('modalTradeForm')">✕</button>
+      </div>
+
+      <form id="tradeForm" onsubmit="saveTradeForm(event)">
+        <input type="hidden" id="editTradeId" value="" />
+        <input type="hidden" id="tradePairInput" value="XAUUSD" />
+        <input type="hidden" id="tradeSideInput" value="BUY" />
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label">PAIR</label>
+            <button type="button" class="selector-btn" style="padding:10px 12px;" onclick="openPairSelectorModal()">
+              <div style="text-align:left;overflow:hidden;">
+                <div id="selectedPairSymbol" style="font-weight:700;font-size:13px;">XAUUSD</div>
+                <div id="selectedPairDesc" style="font-size:10px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Gold vs US Dollar</div>
+              </div>
+              <span style="font-size:11px;color:var(--text-secondary);">▼</span>
+            </button>
+          </div>
+
+          <div>
+            <label class="field-label">TIPE (BUY / SELL)</label>
+            <div class="grid-2" style="gap:6px;margin-bottom:0;">
+              <button type="button" id="btnSideBuy" class="pill-btn profit-active" style="padding:12px 6px;" onclick="setTradeSide('BUY')">BUY</button>
+              <button type="button" id="btnSideSell" class="pill-btn" style="padding:12px 6px;" onclick="setTradeSide('SELL')">SELL</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label">LOT SIZE</label>
+            <input id="tradeLot" type="number" step="0.01" min="0.01" class="chrome-input" placeholder="1.00" required />
+          </div>
+          <div>
+            <label class="field-label">PROFIT / LOSS (<span id="formCurrCode">USD</span>)</label>
+            <input id="tradePnl" type="number" step="0.01" class="chrome-input" placeholder="186.50 atau -120.00" required />
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div>
+            <label class="field-label">ENTRY PRICE</label>
+            <input id="tradeEntry" type="number" step="any" class="chrome-input" placeholder="2365.50" required />
+          </div>
+          <div>
+            <label class="field-label">STOP LOSS</label>
+            <input id="tradeSl" type="number" step="any" class="chrome-input" placeholder="2360.00" />
+          </div>
+          <div>
+            <label class="field-label">TAKE PROFIT</label>
+            <input id="tradeTp" type="number" step="any" class="chrome-input" placeholder="2375.00" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label">EXIT PRICE</label>
+            <input id="tradeExit" type="number" step="any" class="chrome-input" placeholder="2375.00" required />
+          </div>
+          <div>
+            <label class="field-label">TANGGAL & WAKTU</label>
+            <div class="datetime-wrap">
+              <button type="button" class="selector-btn" style="padding:11px 12px;" onclick="openDateTimePicker()">
+                <span id="tradeDateTimeLabel" style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">08/12/2026, 00.46</span>
+                <span style="font-size:11px;color:var(--text-secondary);flex-shrink:0;">▼</span>
+              </button>
+              <input id="tradeDateTime" type="datetime-local" class="datetime-hidden-input" required onchange="syncDateTimeLabel()" oninput="syncDateTimeLabel()" />
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label class="field-label">TRADING NOTES</label>
+          <textarea id="tradeNotes" rows="3" class="chrome-input" style="font-family:var(--font-sans);resize:vertical;" placeholder="Setup, konfirmasi teknikal, emosi, evaluasi..."></textarea>
+        </div>
+
+        <button type="submit" class="chrome-btn">SIMPAN TRANSAKSI</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Select Trading Pair Modal -->
+  <div id="modalPairSelector" class="modal-backdrop">
+    <div class="glossy-card modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div>
+          <div class="section-eyebrow" style="margin-bottom:2px;">INSTRUMENT CATALOG</div>
+          <h2 style="font-size:18px;font-weight:700;">Select Trading Pair</h2>
+        </div>
+        <button class="icon-btn" onclick="closeModal('modalPairSelector')">✕</button>
+      </div>
+
+      <input id="pairSearchInput" type="text" class="chrome-input" placeholder="Cari pair (XAUUSD, NAS100, BTCUSD...)" style="margin-bottom:10px;" oninput="renderPairCatalog()" />
+
+      <div class="pill-group" id="pairCategoryPills" style="margin-bottom:12px;">
+        <button type="button" class="pill-btn active" onclick="setPairCategory('ALL', this)">Semua</button>
+        <button type="button" class="pill-btn" onclick="setPairCategory('Forex', this)">Forex</button>
+        <button type="button" class="pill-btn" onclick="setPairCategory('Komoditas', this)">Komoditas</button>
+        <button type="button" class="pill-btn" onclick="setPairCategory('Energy', this)">Energy</button>
+        <button type="button" class="pill-btn" onclick="setPairCategory('Indices', this)">Indices</button>
+        <button type="button" class="pill-btn" onclick="setPairCategory('Crypto', this)">Crypto</button>
+        <button type="button" class="pill-btn" onclick="setPairCategory('Stocks', this)">Stocks</button>
+      </div>
+
+      <div id="pairCatalogList" style="max-height:280px;overflow-y:auto;padding-right:2px;margin-bottom:12px;"></div>
+
+      <div style="padding-top:10px;border-top:1px solid rgba(148,163,184,0.16);">
+        <label class="field-label">PAIR KUSTOM LAINNYA</label>
+        <div style="display:flex;gap:8px;">
+          <input id="customPairInput" type="text" class="chrome-input" placeholder="Contoh: AUDCAD / NVDA" style="text-transform:uppercase;" />
+          <button type="button" class="secondary-btn" onclick="applyCustomPair()">PILIH</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Journal Pair Filter Modal -->
+  <div id="modalJournalPair" class="modal-backdrop">
+    <div class="glossy-card modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div>
+          <div class="section-eyebrow" style="margin-bottom:2px;">FILTER JOURNAL</div>
+          <h2 style="font-size:18px;font-weight:700;">Pilih Pair</h2>
+        </div>
+        <button class="icon-btn" onclick="closeModal('modalJournalPair')">✕</button>
+      </div>
+      <div id="jrnPairOptionsList"></div>
+    </div>
+  </div>
+
+  <!-- Journal Direction Filter Modal -->
+  <div id="modalJournalDir" class="modal-backdrop">
+    <div class="glossy-card modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div>
+          <div class="section-eyebrow" style="margin-bottom:2px;">FILTER JOURNAL</div>
+          <h2 style="font-size:18px;font-weight:700;">Pilih Direction</h2>
+        </div>
+        <button class="icon-btn" onclick="closeModal('modalJournalDir')">✕</button>
+      </div>
+      <div id="jrnDirOptionsList"></div>
+    </div>
+  </div>
+
+  <!-- Journal Date Filter Modal -->
+  <div id="modalJournalDate" class="modal-backdrop">
+    <div class="glossy-card modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div>
+          <div class="section-eyebrow" style="margin-bottom:2px;">FILTER JOURNAL</div>
+          <h2 style="font-size:18px;font-weight:700;">Pilih Tanggal</h2>
+        </div>
+        <button class="icon-btn" onclick="closeModal('modalJournalDate')">✕</button>
+      </div>
+      <div id="jrnDateOptionsList" style="max-height:280px;overflow-y:auto;padding-right:2px;margin-bottom:12px;"></div>
+      <div style="padding-top:10px;border-top:1px solid rgba(148,163,184,0.16);">
+        <label class="field-label">PILIH TANGGAL KALENDER SPESIFIK</label>
+        <div style="display:flex;gap:8px;">
+          <input id="jrnCustomDateInput" type="date" class="chrome-input" />
+          <button type="button" class="secondary-btn" onclick="applyCustomJournalDate()">TERAPKAN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analytics Period Filter Modal -->
+  <div id="modalAnalyticsPeriod" class="modal-backdrop">
+    <div class="glossy-card modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div>
+          <div class="section-eyebrow" style="margin-bottom:2px;">QUANTITATIVE METRICS</div>
+          <h2 style="font-size:18px;font-weight:700;">Periode Analisis</h2>
+        </div>
+        <button class="icon-btn" onclick="closeModal('modalAnalyticsPeriod')">✕</button>
+      </div>
+      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;">Pilih rentang waktu evaluasi untuk memperbarui rasio Profit/Loss, kurva ekuitas, dan statistik performa.</p>
+      <div id="anPeriodOptionsList"></div>
+    </div>
+  </div>
+
+  <!-- Execution Audit Detail Modal -->
+  <div id="modalTradeDetail" class="modal-backdrop">
+    <div class="glossy-card modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div>
+          <div class="section-eyebrow" style="margin-bottom:3px;">EXECUTION AUDIT</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="detPair" class="mono" style="font-size:20px;font-weight:800;">XAUUSD</span>
+            <span id="detSide" class="badge-side-buy">BUY</span>
+          </div>
+        </div>
+        <button class="icon-btn" onclick="closeModal('modalTradeDetail')">✕</button>
+      </div>
+
+      <div class="glossy-card" style="padding:16px;text-align:center;margin-bottom:12px;">
+        <div class="stat-label" style="margin-bottom:6px;">REALIZED PROFIT / LOSS</div>
+        <div id="detPnl" class="mono c-profit" style="font-size:28px;font-weight:800;margin-bottom:4px;">+$186.50</div>
+        <div id="detDate" style="font-size:11.5px;color:var(--text-secondary);">06 Desember 2026 • 14:30</div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:12px;">
+        <div class="audit-metric-box">
+          <div class="audit-metric-label">ENTRY</div>
+          <div id="detEntry" class="audit-metric-val">2365.50</div>
+        </div>
+        <div class="audit-metric-box">
+          <div class="audit-metric-label">EXIT</div>
+          <div id="detExit" class="audit-metric-val c-blue">2375.00</div>
+        </div>
+        <div class="audit-metric-box">
+          <div class="audit-metric-label">LOT SIZE</div>
+          <div id="detLot" class="audit-metric-val">1.00</div>
+        </div>
+        <div class="audit-metric-box">
+          <div class="audit-metric-label">STOP LOSS</div>
+          <div id="detSl" class="audit-metric-val c-loss">2360.00</div>
+        </div>
+        <div class="audit-metric-box">
+          <div class="audit-metric-label">TAKE PROFIT</div>
+          <div id="detTp" class="audit-metric-val c-profit">2375.00</div>
+        </div>
+        <div class="audit-metric-box">
+          <div class="audit-metric-label">TARGET R:R</div>
+          <div id="detRr" class="audit-metric-val">1 : 1.73</div>
+        </div>
+      </div>
+
+      <div class="glossy-card" style="padding:13px 14px;margin-bottom:14px;">
+        <div class="stat-label" style="margin-bottom:6px;">TRADING NOTES</div>
+        <div id="detNotes" style="font-size:13px;color:#e2e8f0;white-space:pre-line;">-</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:10px;">
+        <button id="detEditBtn" class="chrome-btn" style="padding:11px;">EDIT TRANSAKSI</button>
+        <button id="detDeleteBtn" class="danger-btn">HAPUS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Sub-Modals -->
+  <div id="modalPersonalInfo" class="modal-backdrop">
+    <div class="glossy-card modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div>
+          <div class="section-eyebrow" style="margin-bottom:2px;">ACCOUNT SETTINGS</div>
+          <h2 style="font-size:18px;font-weight:700;">Personal Information</h2>
+        </div>
+        <button class="icon-btn" onclick="closeModal('modalPersonalInfo')">✕</button>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="field-label">NAMA TRADER</label>
+        <input id="inpTraderName" type="text" class="chrome-input" style="font-family:var(--font-sans);" placeholder="Trader Account" />
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="field-label">KETERANGAN / HANDLE AKUN</label>
+        <input id="inpTraderHandle" type="text" class="chrome-input" style="font-family:var(--font-sans);" placeholder="Private CAPITALFX Member" />
+      </div>
+      <div style="margin-bottom:16px;">
+        <label class="field-label">INITIAL BALANCE (MODAL AWAL)</label>
+        <input id="inpInitialBal" type="number" step="0.01" class="chrome-input" placeholder="10000" />
+      </div>
+      <button class="chrome-btn" onclick="savePersonalInfo()">SIMPAN PROFIL</button>
+    </div>
+  </div>
+
+  <div id="modalCurrency" class="modal-backdrop">
+    <div class="glossy-card modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div>
+          <div class="section-eyebrow" style="margin-bottom:2px;">ACCOUNT SETTINGS</div>
+          <h2 style="font-size:18px;font-weight:700;">Currency Settings</h2>
+        </div>
+        <button class="icon-btn" onclick="closeModal('modalCurrency')">✕</button>
+      </div>
+      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;">Pilih mata uang utama yang ditampilkan di seluruh Dashboard, Journal, dan Analytics.</p>
+      <div id="currencyOptionsList"></div>
+    </div>
+  </div>
+
+  <div id="modalAppSecurity" class="modal-backdrop">
+    <div class="glossy-card modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div>
+          <div class="section-eyebrow" style="margin-bottom:2px;">SECURITY & PRIVACY</div>
+          <h2 style="font-size:18px;font-weight:700;">App Security</h2>
+        </div>
+        <button class="icon-btn" onclick="closeModal('modalAppSecurity')">✕</button>
+      </div>
+      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;">Atur PIN brankas untuk mengunci jurnal saat aplikasi dibuka. Kosongkan jika ingin menonaktifkan kunci PIN.</p>
+      <div style="margin-bottom:14px;">
+        <label class="field-label">PIN KEAMANAN (4–8 ANGKA)</label>
+        <input id="inpSecurityPin" type="password" inputmode="numeric" maxlength="8" class="chrome-input" placeholder="Contoh: 1234" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <button class="chrome-btn" onclick="saveSecurityPin()">SIMPAN PIN</button>
+        <button class="secondary-btn" onclick="closeModal('modalAppSecurity'); lockVaultNow();">KUNCI SEKARANG</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalPrivacy" class="modal-backdrop">
+    <div class="glossy-card modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div>
+          <div class="section-eyebrow" style="margin-bottom:2px;">SECURITY & PRIVACY</div>
+          <h2 style="font-size:18px;font-weight:700;">Privacy & Data Access</h2>
+        </div>
+        <button class="icon-btn" onclick="closeModal('modalPrivacy')">✕</button>
+      </div>
+      <div class="option-card" onclick="togglePrivacyMode()">
+        <div>
+          <div style="font-weight:700;font-size:13.5px;">Privacy Mode (Sembunyikan Saldo)</div>
+          <div style="font-size:11.5px;color:var(--text-secondary);">Samarkan nominal balance & profit di layar</div>
+        </div>
+        <span id="privacyStatusBadge" class="badge-choose">OFF</span>
+      </div>
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(148,163,184,0.15);">
+        <div class="stat-label" style="margin-bottom:8px;">ZONA RESET DATA</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="secondary-btn" onclick="loadSampleData()">MUAT DATA CONTOH</button>
+          <button class="danger-btn" onclick="clearAllTrades()">HAPUS SEMUA TRADE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalBackupRestore" class="modal-backdrop">
+    <div class="glossy-card modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div>
+          <div class="section-eyebrow" style="margin-bottom:2px;">DATA MANAGEMENT</div>
+          <h2 style="font-size:18px;font-weight:700;">Backup & Restore</h2>
+        </div>
+        <button class="icon-btn" onclick="closeModal('modalBackupRestore')">✕</button>
+      </div>
+      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;">Seluruh data disimpan secara lokal di perangkat Anda (GitHub Pages Static Vault). Unduh cadangan JSON secara berkala.</p>
+      <button class="chrome-btn" style="margin-bottom:12px;" onclick="exportJsonBackup()">UNDUH BACKUP (.JSON)</button>
+      <label class="field-label">PULIHKAN DARI FILE BACKUP (.JSON)</label>
+      <input type="file" accept=".json" class="chrome-input" onchange="importJsonBackup(event)" />
+    </div>
+  </div>
+
+  <div id="modalExportHistory" class="modal-backdrop">
+    <div class="glossy-card modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div>
+          <div class="section-eyebrow" style="margin-bottom:2px;">DATA MANAGEMENT</div>
+          <h2 style="font-size:18px;font-weight:700;">Export Trading History</h2>
+        </div>
+        <button class="icon-btn" onclick="closeModal('modalExportHistory')">✕</button>
+      </div>
+      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;">Ekspor seluruh catatan transaksi untuk audit spreadsheet atau laporan cetak PDF.</p>
+      <button class="chrome-btn" style="margin-bottom:10px;" onclick="exportCsvHistory()">EKSPOR SPREADSHEET (.CSV)</button>
+      <button class="secondary-btn" style="width:100%;padding:12px;" onclick="closeModal('modalExportHistory'); window.print();">CETAK / SIMPAN PDF</button>
+    </div>
+  </div>
+
+  <div id="modalAppearance" class="modal-backdrop">
+    <div class="glossy-card modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div>
+          <div class="section-eyebrow" style="margin-bottom:2px;">APPLICATION</div>
+          <h2 style="font-size:18px;font-weight:700;">Appearance</h2>
+        </div>
+        <button class="icon-btn" onclick="closeModal('modalAppearance')">✕</button>
+      </div>
+      <div id="themeOptionsList"></div>
+    </div>
+  </div>
+
+  <div id="modalAbout" class="modal-backdrop">
+    <div class="glossy-card modal-box" style="text-align:center;">
+      <div style="display:flex;justify-content:flex-end;">
+        <button class="icon-btn" onclick="closeModal('modalAbout')">✕</button>
+      </div>
+      <div class="brand-emblem" style="width:54px;height:54px;margin:4px auto 12px;border-radius:16px;">
+        <span class="chrome-brand" style="font-size:16px;">CFX</span>
+      </div>
+      <div class="chrome-brand" style="font-size:21px;margin-bottom:4px;">CAPITALFX</div>
+      <div style="font-size:11.5px;color:var(--cool-blue);margin-bottom:14px;">Version 2.5 • Luxury Chrome Edition</div>
+      <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.6;margin-bottom:16px;">
+        Private Trading Journal berbasis Local Vault yang dirancang khusus untuk peluncuran mandiri di GitHub Pages tanpa server pihak ketiga.
+      </p>
+      <div class="glossy-card" style="padding:12px;font-size:11.5px;color:var(--text-secondary);">
+        100% Client-Side Storage • Deep Black & Metallic Chrome UI
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_TRADES = 'capitalfx_trades_v2';
+    const STORAGE_SETTINGS = 'capitalfx_settings_v2';
+
+    const DEFAULT_SETTINGS = {
+      traderName: 'Trader Account',
+      traderHandle: 'Private CAPITALFX Member',
+      initialBalance: 10000,
+      currency: 'USD',
+      pin: '',
+      privacyMode: false,
+      theme: 'standard'
+    };
+
+    const CURRENCIES = [
+      { code: 'USD', name: 'US Dollar ($)', symbol: '$' },
+      { code: 'IDR', name: 'Indonesian Rupiah (Rp)', symbol: 'Rp' },
+      { code: 'EUR', name: 'Euro (€)', symbol: '€' },
+      { code: 'GBP', name: 'British Pound (£)', symbol: '£' },
+      { code: 'JPY', name: 'Japanese Yen (¥)', symbol: '¥' }
+    ];
+
+    const ANALYTICS_PERIODS = [
+      { code: '7D', label: '7 Days', desc: 'Performa 7 hari terakhir' },
+      { code: '30D', label: '30 Days', desc: 'Performa 30 hari terakhir' },
+      { code: '3M', label: '3 Months', desc: 'Performa 3 bulan terakhir' },
+      { code: '6M', label: '6 Months', desc: 'Performa 6 bulan terakhir' },
+      { code: '1Y', label: '1 Year', desc: 'Performa 1 tahun terakhir' },
+      { code: 'ALL', label: 'All Time', desc: 'Seluruh riwayat transaksi jurnal' },
+      { code: 'CUSTOM', label: 'Custom Date', desc: 'Rentang tanggal awal hingga akhir pilihan sendiri' }
+    ];
+
+    const PAIR_CATALOG = [
+      { symbol: 'EURUSD', name: 'Euro vs US Dollar', cat: 'Forex' },
+      { symbol: 'GBPUSD', name: 'British Pound vs US Dollar', cat: 'Forex' },
+      { symbol: 'USDJPY', name: 'US Dollar vs Japanese Yen', cat: 'Forex' },
+      { symbol: 'EURJPY', name: 'Euro vs Japanese Yen', cat: 'Forex' },
+      { symbol: 'GBPJPY', name: 'British Pound vs Japanese Yen', cat: 'Forex' },
+      { symbol: 'NZDUSD', name: 'New Zealand Dollar vs US Dollar', cat: 'Forex' },
+      { symbol: 'AUDUSD', name: 'Australian Dollar vs US Dollar', cat: 'Forex' },
+      { symbol: 'USDCAD', name: 'US Dollar vs Canadian Dollar', cat: 'Forex' },
+      { symbol: 'USDCHF', name: 'US Dollar vs Swiss Franc', cat: 'Forex' },
+      { symbol: 'XAUUSD', name: 'Gold vs US Dollar', cat: 'Komoditas' },
+      { symbol: 'XAGUSD', name: 'Silver vs US Dollar', cat: 'Komoditas' },
+      { symbol: 'USOIL', name: 'WTI Crude Oil', cat: 'Energy' },
+      { symbol: 'UKOIL', name: 'Brent Crude Oil', cat: 'Energy' },
+      { symbol: 'XNGUSD', name: 'Natural Gas vs US Dollar', cat: 'Energy' },
+      { symbol: 'NAS100', name: 'US Tech 100 Index', cat: 'Indices' },
+      { symbol: 'US100', name: 'Nasdaq 100 Index', cat: 'Indices' },
+      { symbol: 'US30', name: 'Dow Jones 30 Index', cat: 'Indices' },
+      { symbol: 'US500', name: 'S&P 500 Index', cat: 'Indices' },
+      { symbol: 'JPN225', name: 'Nikkei 225 Index', cat: 'Indices' },
+      { symbol: 'JP225', name: 'Japan 225 Index', cat: 'Indices' },
+      { symbol: 'UK100', name: 'FTSE 100 Index', cat: 'Indices' },
+      { symbol: 'BTCUSD', name: 'Bitcoin vs US Dollar', cat: 'Crypto' },
+      { symbol: 'ETHUSD', name: 'Ethereum vs US Dollar', cat: 'Crypto' },
+      { symbol: 'SOLUSD', name: 'Solana vs US Dollar', cat: 'Crypto' },
+      { symbol: 'TSLA', name: 'Tesla Inc. Stock', cat: 'Stocks' },
+      { symbol: 'AAPL', name: 'Apple Inc. Stock', cat: 'Stocks' }
+    ];
+
+    const SAMPLE_TRADES = [
+      {
+        id: 'cfx-1',
+        pair: 'XAUUSD',
+        side: 'BUY',
+        lot: 0.50,
+        entry: 2342.00,
+        sl: 2336.00,
+        tp: 2354.00,
+        exit: 2350.50,
+        pnl: 224.80,
+        dateTime: '2026-11-18T14:20',
+        notes: 'Breakout struktur H1 sesi London dengan konfirmasi rejection demand.'
+      },
+      {
+        id: 'cfx-2',
+        pair: 'NAS100',
+        side: 'BUY',
+        lot: 0.20,
+        entry: 19840.00,
+        sl: 19790.00,
+        tp: 19950.00,
+        exit: 19790.00,
+        pnl: -100.00,
+        dateTime: '2026-11-26T21:15',
+        notes: 'Terkena stop loss saat rilis berita US Open.'
+      },
+      {
+        id: 'cfx-3',
+        pair: 'EURUSD',
+        side: 'SELL',
+        lot: 0.50,
+        entry: 1.0865,
+        sl: 1.0890,
+        tp: 1.0815,
+        exit: 1.0822,
+        pnl: 215.00,
+        dateTime: '2026-12-04T19:45',
+        notes: 'Supply zone H4 valid, entry setelah bearish engulfing M15.'
+      },
+      {
+        id: 'cfx-4',
+        pair: 'XAUUSD',
+        side: 'BUY',
+        lot: 1.00,
+        entry: 2365.50,
+        sl: 2360.00,
+        tp: 2375.00,
+        exit: 2375.00,
+        pnl: 186.50,
+        dateTime: '2026-12-06T15:10',
+        notes: 'Continuation trend bullish sesi New York, TP tercapai bersih.'
+      }
+    ];
+
+    let trades = [];
+    let settings = { ...DEFAULT_SETTINGS };
+    let dashChartRange = 'ALL';
+    let dashSelectedNodeIdx = null;
+    let dashCurrentPoints = [];
+
+    let jrnOutcomeFilter = 'ALL';
+    let jrnDateFilter = 'ALL';
+    let jrnPairFilter = 'ALL';
+    let jrnDirFilter = 'ALL';
+
+    let anPeriodFilter = 'ALL';
+    let anSelectedNodeIdx = null;
+    let anCurrentPoints = [];
+    let activePairCategory = 'ALL';
+
+    const MONTHS_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+    function initAppBrandingIcons() {
+      try {
+        const size = 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        // Latar obsidian gelap luar
+        ctx.fillStyle = '#030305';
+        ctx.fillRect(0, 0, size, size);
+
+        // Kotak membulat obsidian chrome
+        const pad = 20;
+        const boxSize = size - pad * 2;
+        const radius = 112;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pad + radius, pad);
+        ctx.lineTo(pad + boxSize - radius, pad);
+        ctx.quadraticCurveTo(pad + boxSize, pad, pad + boxSize, pad + radius);
+        ctx.lineTo(pad + boxSize, pad + boxSize - radius);
+        ctx.quadraticCurveTo(pad + boxSize, pad + boxSize, pad + boxSize - radius, pad + boxSize);
+        ctx.lineTo(pad + radius, pad + boxSize);
+        ctx.quadraticCurveTo(pad, pad + boxSize, pad, pad + boxSize - radius);
+        ctx.lineTo(pad, pad + radius);
+        ctx.quadraticCurveTo(pad, pad, pad + radius, pad);
+        ctx.closePath();
+
+        const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+        bgGrad.addColorStop(0, '#272c3a');
+        bgGrad.addColorStop(1, '#090b10');
+        ctx.fillStyle = bgGrad;
+        ctx.fill();
+
+        const borderGrad = ctx.createLinearGradient(0, pad, 0, pad + boxSize);
+        borderGrad.addColorStop(0, '#f8fafc');
+        borderGrad.addColorStop(0.5, '#94a3b8');
+        borderGrad.addColorStop(1, '#cbd5e1');
+        ctx.lineWidth = 14;
+        ctx.strokeStyle = borderGrad;
+        ctx.stroke();
+        ctx.restore();
+
+        // Teks CFX bergradien chrome silver
+        const textGrad = ctx.createLinearGradient(0, 175, 0, 330);
+        textGrad.addColorStop(0, '#ffffff');
+        textGrad.addColorStop(0.32, '#e2e8f0');
+        textGrad.addColorStop(0.54, '#94a3b8');
+        textGrad.addColorStop(0.78, '#f8fafc');
+        textGrad.addColorStop(1, '#64748b');
+
+        ctx.fillStyle = textGrad;
+        ctx.font = '700 148px Georgia, "Times New Roman", serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('CFX', size / 2, size / 2 + 6);
+
+        const pngDataUrl = canvas.toDataURL('image/png');
+        const appleLink = document.getElementById('appleTouchIcon');
+        if (appleLink) appleLink.href = pngDataUrl;
+
+        const manifestObj = {
+          name: 'CAPITALFX — Private Trading Journal',
+          short_name: 'CAPITALFX',
+          description: 'Private Trading Journal & Quantitative Analytics Vault',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#030305',
+          theme_color: '#030305',
+          icons: [
+            { src: pngDataUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: pngDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('webManifestLink');
+        if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+      } catch (e) {}
+    }
+
+    function initApp() {
+      initAppBrandingIcons();
+      try {
+        const savedSettings = JSON.parse(localStorage.getItem(STORAGE_SETTINGS));
+        if (savedSettings) settings = { ...DEFAULT_SETTINGS, ...savedSettings };
+      } catch (e) {}
+
+      try {
+        const savedTrades = JSON.parse(localStorage.getItem(STORAGE_TRADES));
+        if (Array.isArray(savedTrades)) {
+          trades = savedTrades;
+        } else {
+          trades = [...SAMPLE_TRADES];
+          saveTrades();
+        }
+      } catch (e) {
+        trades = [...SAMPLE_TRADES];
+      }
+
+      applyTheme();
+      if (settings.pin) {
+        document.getElementById('vaultGate').classList.add('locked');
+      }
+      refreshAllViews();
+    }
+
+    function saveTrades() {
+      localStorage.setItem(STORAGE_TRADES, JSON.stringify(trades));
+    }
+
+    function saveSettings() {
+      localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(settings));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBar');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function getCurrSymbol() {
+      const found = CURRENCIES.find(c => c.code === settings.currency);
+      return found ? found.symbol : '$';
+    }
+
+    function fmtMoney(val, withSign = false) {
+      if (settings.privacyMode) return '••••••';
+      const sym = getCurrSymbol();
+      const abs = Math.abs(Number(val) || 0);
+      const isIdr = settings.currency === 'IDR' || settings.currency === 'JPY';
+      const formatted = abs.toLocaleString('en-US', {
+        minimumFractionDigits: isIdr ? 0 : 2,
+        maximumFractionDigits: isIdr ? 0 : 2
+      });
+      if (!withSign) return `${val < 0 ? '-' : ''}${sym}${formatted}`;
+      return `${val >= 0 ? '+' : '-'}${sym}${formatted}`;
+    }
+
+    function fmtCompactAxis(val) {
+      if (settings.privacyMode) return '•••';
+      const sym = getCurrSymbol();
+      const abs = Math.abs(val);
+      const sign = val < 0 ? '-' : '';
+      if (abs >= 1000000) return `${sign}${sym}${(abs / 1000000).toFixed(1)}M`;
+      if (abs >= 10000) return `${sign}${sym}${(abs / 1000).toFixed(1)}k`;
+      return `${sign}${sym}${Math.round(abs).toLocaleString('en-US')}`;
+    }
+
+    function fmtDateIndo(dtStr, includeYear = false) {
+      if (!dtStr) return '-';
+      const d = new Date(dtStr);
+      if (isNaN(d.getTime())) return dtStr;
+      const day = String(d.getDate()).padStart(2, '0');
+      const month = MONTHS_ID[d.getMonth()];
+      return includeYear ? `${day} ${month} ${d.getFullYear()}` : `${day} ${month}`;
+    }
+
+    function fmtDateShort(dtStr) {
+      if (!dtStr) return '';
+      const d = new Date(dtStr);
+      if (isNaN(d.getTime())) return '';
+      return `${String(d.getDate()).padStart(2, '0')} ${MONTHS_SHORT[d.getMonth()]}`;
+    }
+
+    function fmtTime(dtStr) {
+      if (!dtStr) return '';
+      const d = new Date(dtStr);
+      if (isNaN(d.getTime())) return '';
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function getSortedTrades(list = trades) {
+      return [...list].sort((a, b) => new Date(a.dateTime) - new Date(b.dateTime));
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      const sec = document.getElementById(`view-${viewName}`);
+      const nav = document.getElementById(`nav-${viewName}`);
+      if (sec) sec.classList.add('active');
+      if (nav) nav.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      refreshAllViews();
+    }
+
+    function openModal(id) {
+      if (id === 'modalPersonalInfo') {
+        document.getElementById('inpTraderName').value = settings.traderName;
+        document.getElementById('inpTraderHandle').value = settings.traderHandle;
+        document.getElementById('inpInitialBal').value = settings.initialBalance;
+      } else if (id === 'modalAppSecurity') {
+        document.getElementById('inpSecurityPin').value = settings.pin || '';
+      } else if (id === 'modalPrivacy') {
+        const badge = document.getElementById('privacyStatusBadge');
+        badge.textContent = settings.privacyMode ? 'ON' : 'OFF';
+        badge.className = settings.privacyMode ? 'badge-selected' : 'badge-choose';
+      } else if (id === 'modalAppearance') {
+        renderThemeOptions();
+      }
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function unlockVault() {
+      const val = document.getElementById('vaultPinInput').value.trim();
+      if (val === settings.pin) {
+        document.getElementById('vaultGate').classList.remove('locked');
+        document.getElementById('vaultPinInput').value = '';
+      } else {
+        showToast('PIN salah');
+      }
+    }
+
+    function lockVaultNow() {
+      if (!settings.pin) {
+        showToast('Atur PIN di Setting > App Security');
+        return;
+      }
+      document.getElementById('vaultGate').classList.add('locked');
+    }
+
+    function togglePrivacyMode() {
+      settings.privacyMode = !settings.privacyMode;
+      saveSettings();
+      const badge = document.getElementById('privacyStatusBadge');
+      if (badge) {
+        badge.textContent = settings.privacyMode ? 'ON' : 'OFF';
+        badge.className = settings.privacyMode ? 'badge-selected' : 'badge-choose';
+      }
+      refreshAllViews();
+      showToast(settings.privacyMode ? 'Saldo disembunyikan' : 'Saldo ditampilkan');
+    }
+
+    function computeStats(list, baseBalance) {
+      const sorted = getSortedTrades(list);
+      let netPnl = 0, grossWin = 0, grossLoss = 0, wins = 0, losses = 0;
+      let running = baseBalance;
+      let peak = baseBalance;
+      let maxDdAmt = 0;
+      let maxDdPct = 0;
+
+      sorted.forEach(t => {
+        const p = Number(t.pnl) || 0;
+        netPnl += p;
+        running += p;
+        if (p > 0) { wins++; grossWin += p; }
+        else if (p < 0) { losses++; grossLoss += Math.abs(p); }
+        if (running > peak) peak = running;
+        const dd = peak - running;
+        if (dd > maxDdAmt) {
+          maxDdAmt = dd;
+          maxDdPct = peak > 0 ? (dd / peak) * 100 : 0;
+        }
+      });
+
+      const total = sorted.length;
+      const winRate = total > 0 ? (wins / total) * 100 : 0;
+      const profitFactor = grossLoss > 0 ? (grossWin / grossLoss) : (grossWin > 0 ? grossWin : 0);
+      const returnPct = baseBalance > 0 ? (netPnl / baseBalance) * 100 : 0;
+      const avgWin = wins > 0 ? grossWin / wins : 0;
+      const avgLoss = losses > 0 ? grossLoss / losses : 0;
+      const expectancy = total > 0 ? netPnl / total : 0;
+      const rrRatio = avgLoss > 0 ? (avgWin / avgLoss) : (avgWin > 0 ? avgWin : 0);
+
+      return {
+        sorted, total, wins, losses, netPnl, grossWin, grossLoss,
+        winRate, profitFactor, returnPct, maxDdAmt, maxDdPct,
+        avgWin, avgLoss, expectancy, rrRatio,
+        endBalance: baseBalance + netPnl
+      };
+    }
+
+    function buildCurvePoints(sortedTrades, startBal) {
+      let bal = startBal;
+      const pts = [{
+        idx: 0,
+        bal: startBal,
+        pnl: 0,
+        pair: 'INITIAL',
+        side: 'START',
+        dateShort: 'Start',
+        dateFull: 'Modal Awal Akun',
+        trade: null
+      }];
+
+      sortedTrades.forEach((t, i) => {
+        const p = Number(t.pnl) || 0;
+        bal += p;
+        pts.push({
+          idx: i + 1,
+          bal,
+          pnl: p,
+          pair: t.pair,
+          side: t.side,
+          dateShort: fmtDateShort(t.dateTime),
+          dateFull: `${fmtDateIndo(t.dateTime, true)} • ${fmtTime(t.dateTime)}`,
+          trade: t
+        });
+      });
+      return pts;
+    }
+
+    function renderInteractiveSvg(svgId, points, selectedIdx, onSelectFnName) {
+      const svg = document.getElementById(svgId);
+      if (!svg) return;
+
+      const W = 360, H = 190;
+      const padL = 56, padR = 14, padT = 16, padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const vals = points.map(p => p.bal);
+      let minV = Math.min(...vals);
+      let maxV = Math.max(...vals);
+      if (minV === maxV) { minV -= 50; maxV += 50; }
+      const padV = (maxV - minV) * 0.12;
+      minV -= padV;
+      maxV += padV;
+
+      const getX = i => points.length === 1 ? padL + plotW / 2 : padL + (i / (points.length - 1)) * plotW;
+      const getY = v => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
+
+      let gridHtml = '';
+      for (let g = 0; g <= 3; g++) {
+        const ratio = g / 3;
+        const val = maxV - ratio * (maxV - minV);
+        const y = padT + ratio * plotH;
+        gridHtml += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(148,163,184,0.14)" stroke-dasharray="3,3"/>`;
+        gridHtml += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#cbd5e1" font-family="monospace" font-size="10.5">${fmtCompactAxis(val)}</text>`;
+      }
+
+      let xTicksHtml = '';
+      const step = Math.max(1, Math.ceil((points.length - 1) / 4));
+      const tickIndices = new Set([0, points.length - 1]);
+      for (let i = 0; i < points.length; i += step) tickIndices.add(i);
+      [...tickIndices].sort((a, b) => a - b).forEach(idx => {
+        const x = getX(idx);
+        const anchor = idx === 0 ? 'start' : (idx === points.length - 1 ? 'end' : 'middle');
+        xTicksHtml += `<text x="${x}" y="${H - 7}" text-anchor="${anchor}" fill="#cbd5e1" font-family="sans-serif" font-size="10">${points[idx].dateShort}</text>`;
+      });
+
+      const coords = points.map((p, i) => ({ x: getX(i), y: getY(p.bal), p }));
+      const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+      const areaPath = `${linePath} L${coords[coords.length - 1].x.toFixed(1)},${padT + plotH} L${coords[0].x.toFixed(1)},${padT + plotH} Z`;
+
+      const gradId = `${svgId}_grad`;
+      let crosshairHtml = '';
+      if (selectedIdx !== null && coords[selectedIdx]) {
+        const sc = coords[selectedIdx];
+        crosshairHtml = `
+          <line x1="${sc.x}" y1="${padT}" x2="${sc.x}" y2="${padT + plotH}" stroke="rgba(56,189,248,0.45)" stroke-dasharray="3,3"/>
+          <circle cx="${sc.x}" cy="${sc.y}" r="9" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="1.5"/>
+        `;
+      }
+
+      let nodesHtml = '';
+      coords.forEach((c, i) => {
+        const strokeColor = i === 0 ? '#38bdf8' : (c.p.pnl >= 0 ? '#10b981' : '#ef4444');
+        const r = selectedIdx === i ? 4.8 : 3.6;
+        nodesHtml += `
+          <g style="cursor:pointer;" onclick="${onSelectFnName}(${i})">
+            <circle cx="${c.x}" cy="${c.y}" r="14" fill="transparent"/>
+            <circle cx="${c.x}" cy="${c.y}" r="${r}" fill="#05070c" stroke="${strokeColor}" stroke-width="2.2"/>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0"/>
+          </linearGradient>
+        </defs>
+        ${gridHtml}
+        ${xTicksHtml}
+        <path d="${areaPath}" fill="url(#${gradId})"/>
+        <path d="${linePath}" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        ${crosshairHtml}
+        ${nodesHtml}
+      `;
+    }
+
+    function setDashChartRange(range, btn) {
+      dashChartRange = range;
+      dashSelectedNodeIdx = null;
+      document.querySelectorAll('#dashChartRangePills .pill-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderDashboard();
+    }
+
+    function selectDashNode(idx) {
+      dashSelectedNodeIdx = idx;
+      renderInteractiveSvg('dashCurveSvg', dashCurrentPoints, dashSelectedNodeIdx, 'selectDashNode');
+      const pt = dashCurrentPoints[idx];
+      if (!pt) return;
+
+      document.getElementById('dashNodePair').textContent = pt.pair;
+      const sideEl = document.getElementById('dashNodeSide');
+      sideEl.textContent = pt.side;
+      sideEl.className = pt.side === 'BUY' ? 'badge-side-buy' : (pt.side === 'SELL' ? 'badge-side-sell' : 'badge-curr');
+      document.getElementById('dashNodeDate').textContent = pt.dateFull;
+      document.getElementById('dashNodeBal').textContent = fmtMoney(pt.bal);
+
+      const pnlEl = document.getElementById('dashNodePnl');
+      const detBtn = document.getElementById('dashNodeDetailBtn');
+      if (pt.trade) {
+        pnlEl.textContent = fmtMoney(pt.pnl, true);
+        pnlEl.className = `mono ${pt.pnl >= 0 ? 'c-profit' : 'c-loss'}`;
+        detBtn.style.display = 'inline-block';
+      } else {
+        pnlEl.textContent = fmtMoney(pt.bal);
+        pnlEl.className = 'mono c-blue';
+        detBtn.style.display = 'none';
+      }
+    }
+
+    function openSelectedDashNode() {
+      const pt = dashCurrentPoints[dashSelectedNodeIdx];
+      if (pt && pt.trade) openTradeDetail(pt.trade.id);
+    }
+
+    function renderDashboard() {
+      const stats = computeStats(trades, Number(settings.initialBalance) || 0);
+      document.getElementById('hdrCurrency').textContent = settings.currency;
+      document.getElementById('dashCurrBadge').textContent = settings.currency;
+      document.getElementById('dashBalance').textContent = fmtMoney(stats.endBalance);
+
+      const netEl = document.getElementById('dashNetProfit');
+      netEl.textContent = fmtMoney(stats.netPnl, true);
+      netEl.className = `mono ${stats.netPnl >= 0 ? 'c-profit' : 'c-loss'}`;
+
+      const retEl = document.getElementById('dashReturnPct');
+      retEl.textContent = `${stats.returnPct >= 0 ? '+' : ''}${stats.returnPct.toFixed(2)}%`;
+      retEl.className = `mono ${stats.returnPct >= 0 ? 'c-profit' : 'c-loss'}`;
+
+      document.getElementById('dashWinRate').textContent = `${stats.winRate.toFixed(1)}%`;
+      document.getElementById('dashWinSub').textContent = `${stats.wins}W • ${stats.losses}L`;
+      document.getElementById('dashTotalTrades').textContent = stats.total;
+      document.getElementById('dashProfitFactor').textContent = stats.profitFactor.toFixed(2);
+      document.getElementById('dashDrawdownPct').textContent = `${stats.maxDdPct.toFixed(2)}%`;
+      document.getElementById('dashDrawdownAmt').textContent = `-${fmtMoney(stats.maxDdAmt)} Max DD`;
+
+      let chartTrades = stats.sorted;
+      let startBalForSlice = Number(settings.initialBalance) || 0;
+      if (dashChartRange !== 'ALL') {
+        const n = Number(dashChartRange);
+        if (stats.sorted.length > n) {
+          const omitted = stats.sorted.slice(0, stats.sorted.length - n);
+          startBalForSlice += omitted.reduce((acc, t) => acc + (Number(t.pnl) || 0), 0);
+          chartTrades = stats.sorted.slice(-n);
+        }
+      }
+
+      dashCurrentPoints = buildCurvePoints(chartTrades, startBalForSlice);
+      if (dashSelectedNodeIdx === null || dashSelectedNodeIdx >= dashCurrentPoints.length) {
+        dashSelectedNodeIdx = dashCurrentPoints.length - 1;
+      }
+      selectDashNode(dashSelectedNodeIdx);
+
+      const recentList = document.getElementById('dashRecentList');
+      const latest = [...stats.sorted].reverse().slice(0, 4);
+      if (latest.length === 0) {
+        recentList.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-secondary);font-size:12.5px;">Belum ada transaksi. Tekan tombol <strong>+</strong> di bawah untuk mencatat.</div>`;
+        return;
+      }
+
+      recentList.innerHTML = latest.map(t => {
+        const p = Number(t.pnl) || 0;
+        return `
+          <div class="trade-card ${p >= 0 ? 'win-accent' : 'loss-accent'}" onclick="openTradeDetail('${t.id}')">
+            <div class="trade-card-top" style="margin-bottom:0;">
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                  <span class="mono" style="font-weight:800;font-size:14.5px;">${t.pair}</span>
+                  <span class="${t.side === 'BUY' ? 'badge-side-buy' : 'badge-side-sell'}">${t.side}</span>
+                </div>
+                <div style="font-size:11px;color:var(--text-secondary);">${fmtDateIndo(t.dateTime)} • ${Number(t.lot).toFixed(2)} Lot</div>
+              </div>
+              <div style="text-align:right;">
+                <div class="mono ${p >= 0 ? 'c-profit' : 'c-loss'}" style="font-size:15.5px;font-weight:800;">${fmtMoney(p, true)}</div>
+                <div class="mono" style="font-size:11px;color:var(--text-muted);">${t.entry} → ${t.exit}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setJournalOutcome(outcome) {
+      jrnOutcomeFilter = outcome;
+      document.getElementById('jrnOutcomeAll').className = outcome === 'ALL' ? 'pill-btn active' : 'pill-btn';
+      document.getElementById('jrnOutcomeProfit').className = outcome === 'PROFIT' ? 'pill-btn profit-active' : 'pill-btn';
+      document.getElementById('jrnOutcomeLoss').className = outcome === 'LOSS' ? 'pill-btn loss-active' : 'pill-btn';
+      renderJournal();
+    }
+
+    function openJournalDateModal() {
+      const dateCountMap = new Map();
+      trades.forEach(t => {
+        if (!t.dateTime) return;
+        const dKey = t.dateTime.slice(0, 10);
+        dateCountMap.set(dKey, (dateCountMap.get(dKey) || 0) + 1);
+      });
+
+      const uniqueDates = [...dateCountMap.keys()].sort((a, b) => b.localeCompare(a));
+      const allSelected = jrnDateFilter === 'ALL';
+
+      let html = `
+        <div class="option-card ${allSelected ? 'selected' : ''}" onclick="selectJournalDate('ALL')">
+          <div>
+            <div class="mono" style="font-weight:700;font-size:14px;">Semua Tanggal</div>
+            <div style="font-size:11px;color:var(--text-secondary);">Tampilkan seluruh tanggal transaksi</div>
+          </div>
+          <span class="${allSelected ? 'badge-selected' : 'badge-choose'}">${allSelected ? 'DIPILIH' : 'PILIH'}</span>
+        </div>
+      `;
+
+      html += uniqueDates.map(dKey => {
+        const selected = jrnDateFilter === dKey;
+        const count = dateCountMap.get(dKey) || 0;
+        const label = fmtDateIndo(`${dKey}T00:00`, true);
+        return `
+          <div class="option-card ${selected ? 'selected' : ''}" onclick="selectJournalDate('${dKey}')">
+            <div>
+              <div class="mono" style="font-weight:700;font-size:14px;">${label}</div>
+              <div style="font-size:11px;color:var(--text-secondary);">${count} transaksi tercatat</div>
+            </div>
+            <span class="${selected ? 'badge-selected' : 'badge-choose'}">${selected ? 'DIPILIH' : 'PILIH'}</span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('jrnDateOptionsList').innerHTML = html;
+      document.getElementById('jrnCustomDateInput').value = jrnDateFilter !== 'ALL' ? jrnDateFilter : '';
+      openModal('modalJournalDate');
+    }
+
+    function selectJournalDate(dateStr) {
+      jrnDateFilter = dateStr || 'ALL';
+      document.getElementById('jrnDateLabel').textContent = jrnDateFilter === 'ALL'
+        ? 'Semua'
+        : fmtDateShort(`${jrnDateFilter}T00:00`);
+      closeModal('modalJournalDate');
+      renderJournal();
+    }
+
+    function applyCustomJournalDate() {
+      const val = document.getElementById('jrnCustomDateInput').value;
+      if (!val) {
+        selectJournalDate('ALL');
+        return;
+      }
+      selectJournalDate(val);
+    }
+
+    function openJournalPairModal() {
+      const uniquePairs = ['ALL', ...new Set(trades.map(t => t.pair))];
+      const container = document.getElementById('jrnPairOptionsList');
+      container.innerHTML = uniquePairs.map(pair => {
+        const selected = jrnPairFilter === pair;
+        const label = pair === 'ALL' ? 'Semua Pair' : pair;
+        return `
+          <div class="option-card ${selected ? 'selected' : ''}" onclick="selectJournalPair('${pair}')">
+            <div>
+              <div class="mono" style="font-weight:700;font-size:14px;">${label}</div>
+              <div style="font-size:11px;color:var(--text-secondary);">${pair === 'ALL' ? 'Tampilkan seluruh instrumen' : 'Filter transaksi ' + pair}</div>
+            </div>
+            <span class="${selected ? 'badge-selected' : 'badge-choose'}">${selected ? 'DIPILIH' : 'PILIH'}</span>
+          </div>
+        `;
+      }).join('');
+      openModal('modalJournalPair');
+    }
+
+    function selectJournalPair(pair) {
+      jrnPairFilter = pair;
+      document.getElementById('jrnPairLabel').textContent = pair === 'ALL' ? 'Semua' : pair;
+      closeModal('modalJournalPair');
+      renderJournal();
+    }
+
+    function openJournalDirModal() {
+      const dirs = [
+        { code: 'ALL', desc: 'Semua posisi BUY & SELL' },
+        { code: 'BUY', desc: 'Hanya posisi Long / Buy' },
+        { code: 'SELL', desc: 'Hanya posisi Short / Sell' }
+      ];
+      const container = document.getElementById('jrnDirOptionsList');
+      container.innerHTML = dirs.map(d => {
+        const selected = jrnDirFilter === d.code;
+        return `
+          <div class="option-card ${selected ? 'selected' : ''}" onclick="selectJournalDir('${d.code}')">
+            <div>
+              <div class="mono" style="font-weight:700;font-size:14px;">${d.code}</div>
+              <div style="font-size:11px;color:var(--text-secondary);">${d.desc}</div>
+            </div>
+            <span class="${selected ? 'badge-selected' : 'badge-choose'}">${selected ? 'DIPILIH' : 'PILIH'}</span>
+          </div>
+        `;
+      }).join('');
+      openModal('modalJournalDir');
+    }
+
+    function selectJournalDir(dir) {
+      jrnDirFilter = dir;
+      document.getElementById('jrnDirLabel').textContent = dir;
+      closeModal('modalJournalDir');
+      renderJournal();
+    }
+
+    function resetJournalFilters() {
+      jrnOutcomeFilter = 'ALL';
+      jrnDateFilter = 'ALL';
+      jrnPairFilter = 'ALL';
+      jrnDirFilter = 'ALL';
+      document.getElementById('jrnSearchInput').value = '';
+      document.getElementById('jrnDateLabel').textContent = 'Semua';
+      document.getElementById('jrnPairLabel').textContent = 'Semua';
+      document.getElementById('jrnDirLabel').textContent = 'ALL';
+      setJournalOutcome('ALL');
+    }
+
+    function renderJournal() {
+      const query = document.getElementById('jrnSearchInput').value.trim().toLowerCase();
+
+      const filtered = [...trades].filter(t => {
+        const p = Number(t.pnl) || 0;
+        if (jrnOutcomeFilter === 'PROFIT' && p <= 0) return false;
+        if (jrnOutcomeFilter === 'LOSS' && p >= 0) return false;
+        if (jrnPairFilter !== 'ALL' && t.pair !== jrnPairFilter) return false;
+        if (jrnDirFilter !== 'ALL' && t.side !== jrnDirFilter) return false;
+        if (jrnDateFilter !== 'ALL' && (!t.dateTime || !t.dateTime.startsWith(jrnDateFilter))) return false;
+        if (query) {
+          const hay = `${t.pair} ${t.side} ${t.notes || ''}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      }).sort((a, b) => new Date(b.dateTime) - new Date(a.dateTime));
+
+      const stats = computeStats(filtered, Number(settings.initialBalance) || 0);
+      const totalLot = filtered.reduce((acc, t) => acc + (Number(t.lot) || 0), 0);
+
+      document.getElementById('jrnTotalCount').textContent = filtered.length;
+      const netEl = document.getElementById('jrnNetPnl');
+      netEl.textContent = fmtMoney(stats.netPnl, true);
+      netEl.className = `stat-val ${stats.netPnl >= 0 ? 'c-profit' : 'c-loss'}`;
+      document.getElementById('jrnWinRate').textContent = `${stats.winRate.toFixed(1)}%`;
+      document.getElementById('jrnWinSub').textContent = `${stats.wins}W • ${stats.losses}L`;
+      document.getElementById('jrnTotalLot').textContent = `${totalLot.toFixed(2)} Lot`;
+
+      const listEl = document.getElementById('journalCardsList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="glossy-card" style="padding:26px;text-align:center;color:var(--text-secondary);font-size:13px;">Tidak ada transaksi yang sesuai filter.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(t => {
+        const p = Number(t.pnl) || 0;
+        return `
+          <div class="trade-card ${p >= 0 ? 'win-accent' : 'loss-accent'}" onclick="openTradeDetail('${t.id}')">
+            <div class="trade-card-top">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="mono" style="font-size:15.5px;font-weight:800;">${t.pair}</span>
+                <span class="${t.side === 'BUY' ? 'badge-side-buy' : 'badge-side-sell'}">${t.side}</span>
+              </div>
+              <span class="mono ${p >= 0 ? 'c-profit' : 'c-loss'}" style="font-size:16px;font-weight:800;">${fmtMoney(p, true)}</span>
+            </div>
+            <div class="trade-card-grid">
+              <div>
+                <div class="stat-label" style="font-size:9px;margin-bottom:2px;">ENTRY</div>
+                <div class="mono" style="font-size:12.5px;font-weight:600;">${t.entry}</div>
+              </div>
+              <div>
+                <div class="stat-label" style="font-size:9px;margin-bottom:2px;">EXIT</div>
+                <div class="mono c-blue" style="font-size:12.5px;font-weight:600;">${t.exit}</div>
+              </div>
+              <div style="text-align:right;">
+                <div class="stat-label" style="font-size:9px;margin-bottom:2px;">LOT</div>
+                <div class="mono" style="font-size:12.5px;font-weight:600;">${Number(t.lot).toFixed(2)}</div>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:11px;color:var(--text-muted);">
+              <span>${fmtDateIndo(t.dateTime)}</span>
+              <span style="color:var(--cool-blue);font-weight:600;">Detail</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAnalyticsPeriodModal() {
+      const container = document.getElementById('anPeriodOptionsList');
+      container.innerHTML = ANALYTICS_PERIODS.map(p => {
+        const selected = anPeriodFilter === p.code;
+        return `
+          <div class="option-card ${selected ? 'selected' : ''}" onclick="selectAnalyticsPeriod('${p.code}')">
+            <div>
+              <div class="mono" style="font-weight:700;font-size:14px;">${p.label}</div>
+              <div style="font-size:11.5px;color:var(--text-secondary);">${p.desc}</div>
+            </div>
+            <span class="${selected ? 'badge-selected' : 'badge-choose'}">${selected ? 'DIPILIH' : 'PILIH'}</span>
+          </div>
+        `;
+      }).join('');
+      openModal('modalAnalyticsPeriod');
+    }
+
+    function selectAnalyticsPeriod(period) {
+      anPeriodFilter = period;
+      anSelectedNodeIdx = null;
+      const found = ANALYTICS_PERIODS.find(p => p.code === period) || ANALYTICS_PERIODS[5];
+      document.getElementById('anPeriodLabel').textContent = found.label;
+      document.getElementById('anCustomDateBox').style.display = period === 'CUSTOM' ? 'grid' : 'none';
+      closeModal('modalAnalyticsPeriod');
+      renderAnalytics();
+    }
+
+    function getAnalyticsTrades() {
+      const now = new Date();
+      return trades.filter(t => {
+        const d = new Date(t.dateTime);
+        if (isNaN(d.getTime())) return true;
+        if (anPeriodFilter === 'ALL') return true;
+        if (anPeriodFilter === 'CUSTOM') {
+          const s = document.getElementById('anDateStart').value;
+          const e = document.getElementById('anDateEnd').value;
+          if (s && d < new Date(s + 'T00:00:00')) return false;
+          if (e && d > new Date(e + 'T23:59:59')) return false;
+          return true;
+        }
+        const daysMap = { '7D': 7, '30D': 30, '3M': 90, '6M': 180, '1Y': 365 };
+        const diffDays = (now - d) / (1000 * 60 * 60 * 24);
+        return diffDays <= (daysMap[anPeriodFilter] || 99999);
+      });
+    }
+
+    function renderPeriodDonut(stats) {
+      const totalGross = stats.grossWin + stats.grossLoss;
+      const profitPct = totalGross > 0 ? (stats.grossWin / totalGross) * 100 : 0;
+      const lossPct = totalGross > 0 ? (stats.grossLoss / totalGross) * 100 : 0;
+      const circumference = 2 * Math.PI * 46;
+
+      const profitLen = (profitPct / 100) * circumference;
+      const lossLen = (lossPct / 100) * circumference;
+
+      const profitArc = document.getElementById('anDonutProfitArc');
+      const lossArc = document.getElementById('anDonutLossArc');
+
+      if (profitArc && lossArc) {
+        profitArc.setAttribute('stroke-dasharray', `${profitLen.toFixed(2)} ${circumference.toFixed(2)}`);
+        profitArc.setAttribute('stroke-dashoffset', '0');
+
+        lossArc.setAttribute('stroke-dasharray', `${lossLen.toFixed(2)} ${circumference.toFixed(2)}`);
+        lossArc.setAttribute('stroke-dashoffset', `-${profitLen.toFixed(2)}`);
+      }
+
+      const centerEl = document.getElementById('anDonutCenterPct');
+      if (centerEl) {
+        centerEl.textContent = `${profitPct.toFixed(1)}%`;
+        centerEl.style.color = totalGross === 0 ? 'var(--text-secondary)' : (profitPct >= 50 ? 'var(--profit-green)' : 'var(--loss-red)');
+      }
+
+      document.getElementById('anDonutProfitAmt').textContent = `+${fmtMoney(stats.grossWin)}`;
+      document.getElementById('anDonutProfitPct').textContent = `${profitPct.toFixed(1)}%`;
+      document.getElementById('anDonutLossAmt').textContent = `-${fmtMoney(stats.grossLoss)}`;
+      document.getElementById('anDonutLossPct').textContent = `${lossPct.toFixed(1)}%`;
+      document.getElementById('anDonutCountSub').textContent = `${stats.wins} Profit • ${stats.losses} Loss`;
+    }
+
+    function selectAnNode(idx) {
+      anSelectedNodeIdx = idx;
+      renderInteractiveSvg('anEquitySvg', anCurrentPoints, anSelectedNodeIdx, 'selectAnNode');
+      const pt = anCurrentPoints[idx];
+      if (!pt) return;
+
+      document.getElementById('anNodePair').textContent = pt.pair;
+      const sideEl = document.getElementById('anNodeSide');
+      sideEl.textContent = pt.side;
+      sideEl.className = pt.side === 'BUY' ? 'badge-side-buy' : (pt.side === 'SELL' ? 'badge-side-sell' : 'badge-curr');
+      document.getElementById('anNodeDate').textContent = pt.dateFull;
+      document.getElementById('anNodeBal').textContent = fmtMoney(pt.bal);
+
+      const pnlEl = document.getElementById('anNodePnl');
+      const detBtn = document.getElementById('anNodeDetailBtn');
+      if (pt.trade) {
+        pnlEl.textContent = fmtMoney(pt.pnl, true);
+        pnlEl.className = `mono ${pt.pnl >= 0 ? 'c-profit' : 'c-loss'}`;
+        detBtn.style.display = 'inline-block';
+      } else {
+        pnlEl.textContent = fmtMoney(pt.bal);
+        pnlEl.className = 'mono c-blue';
+        detBtn.style.display = 'none';
+      }
+    }
+
+    function openSelectedAnNode() {
+      const pt = anCurrentPoints[anSelectedNodeIdx];
+      if (pt && pt.trade) openTradeDetail(pt.trade.id);
+    }
+
+    function renderAnalytics() {
+      const list = getAnalyticsTrades();
+      const baseBal = Number(settings.initialBalance) || 0;
+      const stats = computeStats(list, baseBal);
+
+      renderPeriodDonut(stats);
+
+      const netEl = document.getElementById('anNetPnl');
+      netEl.textContent = fmtMoney(stats.netPnl, true);
+      netEl.className = `stat-val ${stats.netPnl >= 0 ? 'c-profit' : 'c-loss'}`;
+      document.getElementById('anReturnPct').textContent = `${stats.returnPct >= 0 ? '+' : ''}${stats.returnPct.toFixed(2)}% Return`;
+
+      document.getElementById('anWinRate').textContent = `${stats.winRate.toFixed(1)}%`;
+      document.getElementById('anClosedCount').textContent = `${stats.total} Closed Trades`;
+      document.getElementById('anProfitFactor').textContent = stats.profitFactor.toFixed(2);
+
+      const expEl = document.getElementById('anExpectancy');
+      expEl.textContent = fmtMoney(stats.expectancy, true);
+      expEl.className = `stat-val ${stats.expectancy >= 0 ? 'c-profit' : 'c-loss'}`;
+
+      document.getElementById('anEqStartBadge').textContent = `Start: ${fmtMoney(baseBal)}`;
+      document.getElementById('anEqEndBadge').textContent = `End: ${fmtMoney(stats.endBalance)}`;
+      anCurrentPoints = buildCurvePoints(stats.sorted, baseBal);
+      if (anSelectedNodeIdx === null || anSelectedNodeIdx >= anCurrentPoints.length) {
+        anSelectedNodeIdx = anCurrentPoints.length - 1;
+      }
+      selectAnNode(anSelectedNodeIdx);
+
+      renderMonthlyPerformance(stats.sorted);
+
+      document.getElementById('anAvgWin').textContent = fmtMoney(stats.avgWin, true);
+      document.getElementById('anAvgLoss').textContent = `-${fmtMoney(stats.avgLoss)}`;
+      document.getElementById('anWinTrades').textContent = stats.wins;
+      document.getElementById('anLossTrades').textContent = stats.losses;
+      document.getElementById('anRrRatio').textContent = `1 : ${stats.rrRatio.toFixed(2)}`;
+      document.getElementById('anMaxDd').textContent = `${stats.maxDdPct.toFixed(2)}%`;
+      document.getElementById('anMaxDdAmt').textContent = `-${fmtMoney(stats.maxDdAmt)} Peak to Valley`;
+
+      renderPairPerformance(stats.sorted);
+    }
+
+    function renderMonthlyPerformance(sortedTrades) {
+      const svg = document.getElementById('anMonthlySvg');
+      const cardsEl = document.getElementById('anMonthlyCards');
+      const map = new Map();
+
+      sortedTrades.forEach(t => {
+        const d = new Date(t.dateTime);
+        if (isNaN(d.getTime())) return;
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        const label = `${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`;
+        if (!map.has(key)) map.set(key, { key, label, profit: 0, loss: 0, net: 0, count: 0 });
+        const item = map.get(key);
+        const p = Number(t.pnl) || 0;
+        item.count++;
+        item.net += p;
+        if (p > 0) item.profit += p;
+        else if (p < 0) item.loss += Math.abs(p);
+      });
+
+      const months = [...map.values()].sort((a, b) => a.key.localeCompare(b.key));
+      if (months.length === 0) {
+        svg.innerHTML = `<text x="180" y="85" text-anchor="middle" fill="#64748b" font-size="12">Belum ada data bulanan pada periode ini</text>`;
+        cardsEl.innerHTML = '';
+        return;
+      }
+
+      const maxBar = Math.max(10, ...months.map(m => Math.max(m.profit, m.loss)));
+      const W = 360, H = 165, padL = 16, padR = 16, padT = 16, padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const groupW = plotW / months.length;
+      const barW = Math.min(20, groupW * 0.28);
+
+      let barsHtml = `<line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="rgba(148,163,184,0.2)"/>`;
+      months.forEach((m, i) => {
+        const cx = padL + groupW * i + groupW / 2;
+        const pH = (m.profit / maxBar) * plotH;
+        const lH = (m.loss / maxBar) * plotH;
+        barsHtml += `
+          <rect x="${cx - barW - 2}" y="${padT + plotH - pH}" width="${barW}" height="${Math.max(2, pH)}" rx="3" fill="#10b981"/>
+          <rect x="${cx + 2}" y="${padT + plotH - lH}" width="${barW}" height="${Math.max(2, lH)}" rx="3" fill="#ef4444"/>
+          <text x="${cx}" y="${H - 7}" text-anchor="middle" fill="#cbd5e1" font-size="10">${m.label}</text>
+        `;
+      });
+      svg.innerHTML = barsHtml;
+
+      cardsEl.innerHTML = months.map((m, idx) => {
+        let momText = 'Bulan awal periode';
+        if (idx > 0) {
+          const prev = months[idx - 1].net;
+          const diff = m.net - prev;
+          momText = `MoM: ${fmtMoney(diff, true)}`;
+        }
+        return `
+          <div style="padding:11px 12px;border-radius:12px;background:rgba(7,9,14,0.88);border:1px solid rgba(148,163,184,0.15);margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span style="font-weight:700;font-size:13px;">${m.label} <span style="color:var(--text-muted);font-weight:400;">(${m.count} trades)</span></span>
+              <span class="mono ${m.net >= 0 ? 'c-profit' : 'c-loss'}" style="font-weight:800;font-size:13.5px;">${fmtMoney(m.net, true)}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-secondary);">
+              <span>Profit: <strong class="c-profit mono">+${fmtMoney(m.profit)}</strong></span>
+              <span>Loss: <strong class="c-loss mono">-${fmtMoney(m.loss)}</strong></span>
+              <span>${momText}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPairPerformance(sortedTrades) {
+      const el = document.getElementById('anPairList');
+      const map = new Map();
+      sortedTrades.forEach(t => {
+        if (!map.has(t.pair)) map.set(t.pair, { pair: t.pair, count: 0, wins: 0, lot: 0, net: 0 });
+        const item = map.get(t.pair);
+        const p = Number(t.pnl) || 0;
+        item.count++;
+        item.lot += Number(t.lot) || 0;
+        item.net += p;
+        if (p > 0) item.wins++;
+      });
+
+      const list = [...map.values()].sort((a, b) => b.net - a.net);
+      if (list.length === 0) {
+        el.innerHTML = `<div class="glossy-card" style="padding:18px;text-align:center;color:var(--text-secondary);font-size:12.5px;">Belum ada data pair.</div>`;
+        return;
+      }
+
+      el.innerHTML = list.map(item => {
+        const wr = item.count > 0 ? (item.wins / item.count) * 100 : 0;
+        return `
+          <div class="glossy-card" style="padding:13px 15px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+              <div>
+                <span class="mono" style="font-weight:800;font-size:14.5px;">${item.pair}</span>
+                <span style="font-size:11px;color:var(--text-secondary);margin-left:8px;">${item.count} trades • ${item.lot.toFixed(2)} Lot</span>
+              </div>
+              <span class="mono ${item.net >= 0 ? 'c-profit' : 'c-loss'}" style="font-weight:800;font-size:14.5px;">${fmtMoney(item.net, true)}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="flex:1;height:6px;border-radius:999px;background:rgba(148,163,184,0.16);overflow:hidden;">
+                <div style="width:${wr.toFixed(1)}%;height:100%;background:linear-gradient(90deg,#38bdf8,#10b981);"></div>
+              </div>
+              <span class="mono" style="font-size:11px;color:var(--text-secondary);">WR ${wr.toFixed(0)}%</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAddTradeModal(tradeToEdit = null) {
+      document.getElementById('formCurrCode').textContent = settings.currency;
+      if (tradeToEdit) {
+        document.getElementById('tradeFormTitle').textContent = 'EDIT TRADE';
+        document.getElementById('editTradeId').value = tradeToEdit.id;
+        selectPairSymbol(tradeToEdit.pair, false);
+        setTradeSide(tradeToEdit.side);
+        document.getElementById('tradeLot').value = tradeToEdit.lot;
+        document.getElementById('tradePnl').value = tradeToEdit.pnl;
+        document.getElementById('tradeEntry').value = tradeToEdit.entry;
+        document.getElementById('tradeSl').value = tradeToEdit.sl || '';
+        document.getElementById('tradeTp').value = tradeToEdit.tp || '';
+        document.getElementById('tradeExit').value = tradeToEdit.exit;
+        document.getElementById('tradeDateTime').value = tradeToEdit.dateTime;
+        syncDateTimeLabel();
+        document.getElementById('tradeNotes').value = tradeToEdit.notes || '';
+      } else {
+        document.getElementById('tradeFormTitle').textContent = 'ADD NEW TRADE';
+        document.getElementById('editTradeId').value = '';
+        document.getElementById('tradeForm').reset();
+        selectPairSymbol('XAUUSD', false);
+        setTradeSide('BUY');
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        document.getElementById('tradeDateTime').value = now.toISOString().slice(0, 16);
+        syncDateTimeLabel();
+      }
+      openModal('modalTradeForm');
+    }
+
+    function openDateTimePicker() {
+      const inp = document.getElementById('tradeDateTime');
+      if (!inp) return;
+      try {
+        if (typeof inp.showPicker === 'function') {
+          inp.showPicker();
+        } else {
+          inp.focus();
+          inp.click();
+        }
+      } catch (err) {
+        inp.focus();
+        inp.click();
+      }
+    }
+
+    function syncDateTimeLabel() {
+      const val = document.getElementById('tradeDateTime').value;
+      const labelEl = document.getElementById('tradeDateTimeLabel');
+      if (!labelEl) return;
+      if (!val) {
+        labelEl.textContent = 'Pilih Tanggal & Waktu';
+        return;
+      }
+      const d = new Date(val);
+      if (isNaN(d.getTime())) {
+        labelEl.textContent = val;
+        return;
+      }
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
+      labelEl.textContent = `${dd}/${mm}/${yyyy}, ${hh}.${min}`;
+    }
+
+    function setTradeSide(side) {
+      document.getElementById('tradeSideInput').value = side;
+      document.getElementById('btnSideBuy').className = side === 'BUY' ? 'pill-btn profit-active' : 'pill-btn';
+      document.getElementById('btnSideSell').className = side === 'SELL' ? 'pill-btn loss-active' : 'pill-btn';
+    }
+
+    function openPairSelectorModal() {
+      document.getElementById('pairSearchInput').value = '';
+      renderPairCatalog();
+      openModal('modalPairSelector');
+    }
+
+    function setPairCategory(cat, btn) {
+      activePairCategory = cat;
+      document.querySelectorAll('#pairCategoryPills .pill-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderPairCatalog();
+    }
+
+    function renderPairCatalog() {
+      const q = document.getElementById('pairSearchInput').value.trim().toLowerCase();
+      const currentSym = document.getElementById('tradePairInput').value;
+      const filtered = PAIR_CATALOG.filter(item => {
+        if (activePairCategory !== 'ALL' && item.cat !== activePairCategory) return false;
+        if (q && !item.symbol.toLowerCase().includes(q) && !item.name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const listEl = document.getElementById('pairCatalogList');
+      listEl.innerHTML = filtered.map(item => {
+        const selected = item.symbol === currentSym;
+        return `
+          <div class="option-card ${selected ? 'selected' : ''}" onclick="selectPairSymbol('${item.symbol}', true)">
+            <div>
+              <div style="display:flex;align-items:center;gap:7px;">
+                <span class="mono" style="font-weight:700;font-size:14px;">${item.symbol}</span>
+                <span style="font-size:10px;color:var(--cool-blue);">${item.cat}</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--text-secondary);">${item.name}</div>
+            </div>
+            <span class="${selected ? 'badge-selected' : 'badge-choose'}">${selected ? 'DIPILIH' : 'PILIH'}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectPairSymbol(symbol, closeAfter = true) {
+      const sym = symbol.toUpperCase().trim();
+      const found = PAIR_CATALOG.find(p => p.symbol === sym);
+      document.getElementById('tradePairInput').value = sym;
+      document.getElementById('selectedPairSymbol').textContent = sym;
+      document.getElementById('selectedPairDesc').textContent = found ? found.name : 'Custom Trading Instrument';
+      if (closeAfter) closeModal('modalPairSelector');
+    }
+
+    function applyCustomPair() {
+      const val = document.getElementById('customPairInput').value.trim().toUpperCase();
+      if (!val) return;
+      selectPairSymbol(val, true);
+      document.getElementById('customPairInput').value = '';
+    }
+
+    function saveTradeForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('editTradeId').value;
+      const payload = {
+        id: id || `cfx-${Date.now()}`,
+        pair: document.getElementById('tradePairInput').value,
+        side: document.getElementById('tradeSideInput').value,
+        lot: parseFloat(document.getElementById('tradeLot').value) || 0.01,
+        pnl: parseFloat(document.getElementById('tradePnl').value) || 0,
+        entry: parseFloat(document.getElementById('tradeEntry').value) || 0,
+        sl: document.getElementById('tradeSl').value ? parseFloat(document.getElementById('tradeSl').value) : null,
+        tp: document.getElementById('tradeTp').value ? parseFloat(document.getElementById('tradeTp').value) : null,
+        exit: parseFloat(document.getElementById('tradeExit').value) || 0,
+        dateTime: document.getElementById('tradeDateTime').value,
+        notes: document.getElementById('tradeNotes').value.trim()
+      };
+
+      if (id) {
+        const idx = trades.findIndex(t => t.id === id);
+        if (idx !== -1) trades[idx] = payload;
+        showToast('Transaksi diperbarui');
+      } else {
+        trades.push(payload);
+        showToast('Transaksi ditambahkan');
+      }
+
+      saveTrades();
+      closeModal('modalTradeForm');
+      dashSelectedNodeIdx = null;
+      anSelectedNodeIdx = null;
+      refreshAllViews();
+    }
+
+    function openTradeDetail(id) {
+      const t = trades.find(item => item.id === id);
+      if (!t) return;
+      const p = Number(t.pnl) || 0;
+
+      document.getElementById('detPair').textContent = t.pair;
+      const sideEl = document.getElementById('detSide');
+      sideEl.textContent = t.side;
+      sideEl.className = t.side === 'BUY' ? 'badge-side-buy' : 'badge-side-sell';
+
+      const pnlEl = document.getElementById('detPnl');
+      pnlEl.textContent = fmtMoney(p, true);
+      pnlEl.className = `mono ${p >= 0 ? 'c-profit' : 'c-loss'}`;
+      document.getElementById('detDate').textContent = `${fmtDateIndo(t.dateTime, true)} • ${fmtTime(t.dateTime)}`;
+
+      document.getElementById('detEntry').textContent = t.entry;
+      document.getElementById('detExit').textContent = t.exit;
+      document.getElementById('detLot').textContent = Number(t.lot).toFixed(2);
+      document.getElementById('detSl').textContent = t.sl ?? '-';
+      document.getElementById('detTp').textContent = t.tp ?? '-';
+
+      let rrText = '-';
+      if (t.sl && t.tp && t.entry) {
+        const risk = Math.abs(t.entry - t.sl);
+        const reward = Math.abs(t.tp - t.entry);
+        if (risk > 0) rrText = `1 : ${(reward / risk).toFixed(2)}`;
+      }
+      document.getElementById('detRr').textContent = rrText;
+      document.getElementById('detNotes').textContent = t.notes || 'Tidak ada catatan trading.';
+
+      document.getElementById('detEditBtn').onclick = () => {
+        closeModal('modalTradeDetail');
+        openAddTradeModal(t);
+      };
+      document.getElementById('detDeleteBtn').onclick = () => {
+        trades = trades.filter(item => item.id !== t.id);
+        saveTrades();
+        closeModal('modalTradeDetail');
+        dashSelectedNodeIdx = null;
+        anSelectedNodeIdx = null;
+        refreshAllViews();
+        showToast('Transaksi dihapus');
+      };
+
+      openModal('modalTradeDetail');
+    }
+
+    function renderSettings() {
+      document.getElementById('setProfileName').textContent = settings.traderName;
+      document.getElementById('setProfileSub').textContent = settings.traderHandle;
+      document.getElementById('setCurrLabel').textContent = settings.currency;
+    }
+
+    function savePersonalInfo() {
+      settings.traderName = document.getElementById('inpTraderName').value.trim() || 'Trader Account';
+      settings.traderHandle = document.getElementById('inpTraderHandle').value.trim() || 'Private CAPITALFX Member';
+      settings.initialBalance = parseFloat(document.getElementById('inpInitialBal').value) || 0;
+      saveSettings();
+      closeModal('modalPersonalInfo');
+      refreshAllViews();
+      showToast('Profil akun disimpan');
+    }
+
+    function openCurrencyModal() {
+      const container = document.getElementById('currencyOptionsList');
+      container.innerHTML = CURRENCIES.map(c => {
+        const selected = settings.currency === c.code;
+        return `
+          <div class="option-card ${selected ? 'selected' : ''}" onclick="selectCurrency('${c.code}')">
+            <div>
+              <div class="mono" style="font-weight:700;font-size:14px;">${c.code}</div>
+              <div style="font-size:11.5px;color:var(--text-secondary);">${c.name}</div>
+            </div>
+            <span class="${selected ? 'badge-selected' : 'badge-choose'}">${selected ? 'DIPILIH' : 'PILIH'}</span>
+          </div>
+        `;
+      }).join('');
+      openModal('modalCurrency');
+    }
+
+    function selectCurrency(code) {
+      settings.currency = code;
+      saveSettings();
+      closeModal('modalCurrency');
+      refreshAllViews();
+      showToast(`Mata uang diubah ke ${code}`);
+    }
+
+    function saveSecurityPin() {
+      settings.pin = document.getElementById('inpSecurityPin').value.trim();
+      saveSettings();
+      closeModal('modalAppSecurity');
+      showToast(settings.pin ? 'PIN keamanan aktif' : 'PIN keamanan dinonaktifkan');
+    }
+
+    function renderThemeOptions() {
+      const themes = [
+        { id: 'standard', name: 'Luxury Chrome (Default)', desc: 'Kilau perak metalik & ambien biru dingin seimbang' },
+        { id: 'intense', name: 'High-Gloss Chrome', desc: 'Border perak lebih tegas dengan pencahayaan kuat' },
+        { id: 'minimal', name: 'Stealth Obsidian', desc: 'Hitam pekat minimalis dengan pencahayaan redup' }
+      ];
+      document.getElementById('themeOptionsList').innerHTML = themes.map(th => {
+        const selected = settings.theme === th.id;
+        return `
+          <div class="option-card ${selected ? 'selected' : ''}" onclick="selectTheme('${th.id}')">
+            <div>
+              <div style="font-weight:700;font-size:13.5px;">${th.name}</div>
+              <div style="font-size:11px;color:var(--text-secondary);">${th.desc}</div>
+            </div>
+            <span class="${selected ? 'badge-selected' : 'badge-choose'}">${selected ? 'DIPILIH' : 'PILIH'}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectTheme(id) {
+      settings.theme = id;
+      saveSettings();
+      applyTheme();
+      renderThemeOptions();
+      showToast('Tema diperbarui');
+    }
+
+    function applyTheme() {
+      document.body.classList.remove('theme-intense', 'theme-minimal');
+      if (settings.theme === 'intense') document.body.classList.add('theme-intense');
+      if (settings.theme === 'minimal') document.body.classList.add('theme-minimal');
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify({ settings, trades }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `CAPITALFX_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('Backup JSON diunduh');
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.trades)) trades = data.trades;
+          if (data.settings) settings = { ...DEFAULT_SETTINGS, ...data.settings };
+          saveTrades();
+          saveSettings();
+          applyTheme();
+          closeModal('modalBackupRestore');
+          refreshAllViews();
+          showToast('Data jurnal berhasil dipulihkan');
+        } catch (err) {
+          showToast('Format file backup tidak valid');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportCsvHistory() {
+      const headers = ['ID', 'DateTime', 'Pair', 'Direction', 'Lot', 'Entry', 'StopLoss', 'TakeProfit', 'Exit', 'PnL', 'Notes'];
+      const rows = getSortedTrades(trades).map(t => [
+        t.id, t.dateTime, t.pair, t.side, t.lot, t.entry, t.sl ?? '', t.tp ?? '', t.exit, t.pnl,
+        `"${(t.notes || '').replace(/"/g, '""')}"`
+      ]);
+      const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `CAPITALFX_History_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      showToast('File CSV diunduh');
+    }
+
+    function loadSampleData() {
+      trades = [...SAMPLE_TRADES];
+      saveTrades();
+      closeModal('modalPrivacy');
+      refreshAllViews();
+      showToast('Data contoh dimuat');
+    }
+
+    function clearAllTrades() {
+      trades = [];
+      saveTrades();
+      closeModal('modalPrivacy');
+      refreshAllViews();
+      showToast('Semua data transaksi dihapus');
+    }
+
+    function refreshAllViews() {
+      renderDashboard();
+      renderJournal();
+      renderAnalytics();
+      renderSettings();
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

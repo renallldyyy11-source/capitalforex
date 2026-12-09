@@ -10,7 +10,7 @@
   <meta name="application-name" content="CAPITALFX" />
   <title>CAPITALFX — Private Trading Journal</title>
   <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23272c3a'/%3E%3Cstop offset='100%25' stop-color='%23090b10'/%3E%3C/linearGradient%3E%3ClinearGradient id='chrome' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='35%25' stop-color='%23e2e8f0'/%3E%3Cstop offset='56%25' stop-color='%2394a3b8'/%3E%3Cstop offset='80%25' stop-color='%23f8fafc'/%3E%3Cstop offset='100%25' stop-color='%2364748b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='16' y='16' width='480' height='480' rx='116' fill='url(%23bg)' stroke='url(%23chrome)' stroke-width='16'/%3E%3Ctext x='256' y='296' text-anchor='middle' font-family='Georgia,Times New Roman,serif' font-weight='700' font-size='154' letter-spacing='10' fill='url(%23chrome)'%3ECFX%3C/text%3E%3C/svg%3E" />
-  <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="./icon-512.png" />
   <link id="webManifestLink" rel="manifest" href="./manifest.json" />
   <style>
     :root {
@@ -540,6 +540,9 @@
       text-transform: uppercase;
       color: var(--text-secondary);
       margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .chrome-input {
@@ -769,7 +772,8 @@
       position: fixed;
       inset: 0;
       z-index: 120;
-      background: radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.16), #030305 62%);
+      background-color: #030305;
+      background-image: radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.14), transparent 60%);
       display: none;
       align-items: center;
       justify-content: center;
@@ -832,6 +836,88 @@
       white-space: nowrap;
     }
 
+    /* Luxury Chrome PIN Keypad */
+    .pin-dots-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 18px 0 22px;
+      min-height: 18px;
+    }
+
+    .pin-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.14);
+      border: 1.5px solid rgba(203, 213, 225, 0.3);
+      transition: all 0.18s ease;
+    }
+
+    .pin-dot.filled {
+      background: var(--cool-blue);
+      border-color: #bae6fd;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
+      transform: scale(1.12);
+    }
+
+    .pin-dot.error {
+      background: var(--loss-red);
+      border-color: #fecaca;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.7);
+    }
+
+    @keyframes pinShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+
+    .pin-dots-row.shake {
+      animation: pinShake 0.32s ease;
+    }
+
+    .pin-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 264px;
+      margin: 0 auto 14px;
+    }
+
+    .pin-key {
+      height: 58px;
+      border-radius: 16px;
+      background: linear-gradient(160deg, rgba(28, 33, 46, 0.92), rgba(9, 11, 17, 0.98));
+      border: 1px solid rgba(203, 213, 225, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 14px rgba(0, 0, 0, 0.55);
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .pin-key:active {
+      transform: scale(0.93);
+      border-color: var(--cool-blue);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.28);
+    }
+
+    .pin-key.muted {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      background: rgba(12, 15, 22, 0.85);
+    }
+
     @media print {
       .top-header, .bottom-dock, .ambient-glow, .modal-backdrop { display: none !important; }
       body { background: #fff !important; color: #000 !important; }
@@ -888,17 +974,38 @@
 
   <!-- Private Vault Gate -->
   <div id="vaultGate" class="vault-gate">
-    <div class="glossy-card" style="width:100%;max-width:360px;padding:28px 22px;text-align:center;">
-      <div class="brand-emblem" style="width:54px;height:54px;margin:0 auto 14px;border-radius:16px;">
-        <span class="chrome-brand" style="font-size:16px;">CFX</span>
+    <div class="glossy-card" style="width:100%;max-width:350px;padding:28px 20px 22px;text-align:center;">
+      <div class="brand-emblem" style="width:58px;height:58px;margin:0 auto 14px;border-radius:17px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.4),0 0 24px rgba(56,189,248,0.22);">
+        <span class="chrome-brand" style="font-size:17px;">CFX</span>
       </div>
-      <div class="chrome-brand" style="font-size:21px;margin-bottom:6px;">CAPITALFX</div>
-      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:20px;">Private Journal Vault is locked. Enter your security PIN to unlock.</p>
-      <input id="vaultPinInput" type="password" inputmode="numeric" maxlength="8" class="chrome-input" placeholder="••••" style="text-align:center;font-size:20px;letter-spacing:0.35em;margin-bottom:14px;" />
-      <button class="chrome-btn" onclick="unlockVault()">UNLOCK VAULT</button>
+      <div class="chrome-brand" style="font-size:21px;margin-bottom:4px;">CAPITALFX</div>
+      <div class="section-eyebrow" style="margin-bottom:4px;color:var(--cool-blue);">PRIVATE SECURITY VAULT</div>
+      <p id="vaultPinHint" style="font-size:11.5px;color:var(--text-secondary);margin-bottom:4px;">Enter your security PIN to unlock</p>
+
+      <div id="pinDotsRow" class="pin-dots-row"></div>
+
+      <div class="pin-keypad">
+        <button type="button" class="pin-key" onclick="pressPinDigit('1')">1</button>
+        <button type="button" class="pin-key" onclick="pressPinDigit('2')">2</button>
+        <button type="button" class="pin-key" onclick="pressPinDigit('3')">3</button>
+        <button type="button" class="pin-key" onclick="pressPinDigit('4')">4</button>
+        <button type="button" class="pin-key" onclick="pressPinDigit('5')">5</button>
+        <button type="button" class="pin-key" onclick="pressPinDigit('6')">6</button>
+        <button type="button" class="pin-key" onclick="pressPinDigit('7')">7</button>
+        <button type="button" class="pin-key" onclick="pressPinDigit('8')">8</button>
+        <button type="button" class="pin-key" onclick="pressPinDigit('9')">9</button>
+        <button type="button" class="pin-key muted" onclick="clearPinDigits()">CLR</button>
+        <button type="button" class="pin-key" onclick="pressPinDigit('0')">0</button>
+        <button type="button" class="pin-key muted" onclick="backspacePinDigit()" aria-label="Backspace">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/>
+          </svg>
+        </button>
+      </div>
     </div>
   </div>
 
+  <div id="appShell">
   <!-- Top Header -->
   <header class="top-header">
     <div class="header-inner">
@@ -937,7 +1044,10 @@
           <div class="section-eyebrow" style="margin-bottom:3px;">EXECUTIVE OVERVIEW</div>
           <h1 class="page-title">Account Dashboard</h1>
         </div>
-        <span class="badge-active">ACTIVE</span>
+        <button type="button" class="pill-btn active" style="display:inline-flex;align-items:center;gap:6px;padding:6px 11px;" onclick="openAccountManager()">
+          <span id="dashAccountName" style="max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Trader Account</span>
+          <span style="font-size:9px;">▼</span>
+        </button>
       </div>
 
       <!-- Total Balance & Net Profit Card -->
@@ -946,7 +1056,7 @@
           <span class="stat-label">TOTAL BALANCE</span>
           <span id="dashCurrBadge" class="badge-curr">USD</span>
         </div>
-        <div id="dashBalance" class="mono" style="font-size:30px;font-weight:800;letter-spacing:-0.02em;margin-bottom:14px;">$10,000.00</div>
+        <div id="dashBalance" class="mono" style="font-size:30px;font-weight:800;letter-spacing:-0.02em;margin-bottom:14px;">$0.00</div>
         <div style="display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid rgba(148,163,184,0.14);">
           <div>
             <div class="stat-label" style="margin-bottom:3px;">NET PROFIT</div>
@@ -1005,10 +1115,10 @@
               <span id="dashNodeSide" class="badge-curr" style="font-size:9.5px;padding:2px 6px;">START</span>
             </div>
             <div id="dashNodeDate" style="font-size:11px;color:var(--text-secondary);">Tap any node on the chart</div>
-            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Balance: <span id="dashNodeBal" class="mono c-silver">$10,000.00</span></div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Balance: <span id="dashNodeBal" class="mono c-silver">$0.00</span></div>
           </div>
           <div style="text-align:right;">
-            <div id="dashNodePnl" class="mono c-blue" style="font-size:15px;font-weight:800;margin-bottom:5px;">$10,000.00</div>
+            <div id="dashNodePnl" class="mono c-blue" style="font-size:15px;font-weight:800;margin-bottom:5px;">$0.00</div>
             <button id="dashNodeDetailBtn" class="pill-btn" style="display:none;padding:4px 10px;font-size:10px;" onclick="openSelectedDashNode()">DETAIL</button>
           </div>
         </div>
@@ -1205,8 +1315,8 @@
         <div class="section-eyebrow" style="margin-bottom:2px;">EQUITY CURVE</div>
         <div style="font-size:16px;font-weight:700;margin-bottom:10px;">Closed Balance Curve</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <span id="anEqStartBadge" class="badge-curr">Start: $10,000</span>
-          <span id="anEqEndBadge" class="badge-active">End: $10,000</span>
+          <span id="anEqStartBadge" class="badge-curr">Start: $0</span>
+          <span id="anEqEndBadge" class="badge-active">End: $0</span>
         </div>
 
         <div class="chart-readout">
@@ -1305,9 +1415,12 @@
 
       <!-- USER PROFILE -->
       <div class="settings-group">
-        <div class="section-eyebrow">USER PROFILE</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div class="section-eyebrow" style="margin-bottom:0;">USER PROFILE</div>
+          <button type="button" class="pill-btn active" style="padding:4px 10px;font-size:10.5px;" onclick="openAddAccountModal()">+ Add Account</button>
+        </div>
         <div class="glossy-card">
-          <div class="settings-row" onclick="openModal('modalPersonalInfo')">
+          <div class="settings-row" onclick="openAccountManager()">
             <div class="settings-row-left">
               <div class="settings-icon-box" style="width:46px;height:46px;border-radius:50%;">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1329,6 +1442,20 @@
       <div class="settings-group">
         <div class="section-eyebrow">ACCOUNT SETTINGS</div>
         <div class="glossy-card">
+          <div class="settings-row" onclick="openAccountManager()">
+            <div class="settings-row-left">
+              <div class="settings-icon-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+              </div>
+              <div>
+                <div style="font-size:14px;font-weight:600;">Trading Accounts</div>
+                <div style="font-size:11.5px;color:var(--text-secondary);">Switch or add new accounts (<span id="setAccountCount" class="c-blue">1</span>)</div>
+              </div>
+            </div>
+            <span style="color:var(--text-secondary);font-size:16px;">›</span>
+          </div>
           <div class="settings-row" onclick="openModal('modalPersonalInfo')">
             <div class="settings-row-left">
               <div class="settings-icon-box">
@@ -1526,6 +1653,7 @@
       </button>
     </div>
   </nav>
+  </div>
 
   <!-- Add / Edit Trade Modal -->
   <div id="modalTradeForm" class="modal-backdrop">
@@ -1617,7 +1745,7 @@
           </div>
 
           <div>
-            <label class="field-label">PSYCHOLOGY / EMOTION</label>
+            <label class="field-label">PSYCHOLOGY</label>
             <button type="button" class="selector-btn" style="padding:11px 12px;" onclick="openEmotionSelectorModal()">
               <span id="selectedEmotionTitle" style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Disiplin</span>
               <span style="font-size:11px;color:var(--text-secondary);flex-shrink:0;">▼</span>
@@ -1864,6 +1992,59 @@
     </div>
   </div>
 
+  <!-- Trading Accounts Manager Modal -->
+  <div id="modalAccountManager" class="modal-backdrop">
+    <div class="glossy-card modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div>
+          <div class="section-eyebrow" style="margin-bottom:2px;">MULTI-ACCOUNT VAULT</div>
+          <h2 style="font-size:18px;font-weight:700;">Trading Accounts</h2>
+        </div>
+        <button class="icon-btn" onclick="closeModal('modalAccountManager')">✕</button>
+      </div>
+      <div id="accountsManagerList" style="max-height:300px;overflow-y:auto;padding-right:2px;margin-bottom:14px;"></div>
+      <button type="button" class="chrome-btn" onclick="openAddAccountModal()">+ ADD NEW ACCOUNT</button>
+    </div>
+  </div>
+
+  <!-- Add New Account Modal -->
+  <div id="modalAddAccount" class="modal-backdrop">
+    <div class="glossy-card modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div>
+          <div class="section-eyebrow" style="margin-bottom:2px;">NEW PORTFOLIO</div>
+          <h2 style="font-size:18px;font-weight:700;">Add Trading Account</h2>
+        </div>
+        <button class="icon-btn" onclick="closeModal('modalAddAccount')">✕</button>
+      </div>
+      <form onsubmit="createNewAccount(event)">
+        <div style="margin-bottom:12px;">
+          <label class="field-label">ACCOUNT NAME</label>
+          <input id="newAccName" type="text" class="chrome-input" style="font-family:var(--font-sans);" required />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="field-label">BROKER / SUBTITLE</label>
+          <input id="newAccHandle" type="text" class="chrome-input" style="font-family:var(--font-sans);" />
+        </div>
+        <div class="grid-2" style="margin-bottom:16px;">
+          <div>
+            <label class="field-label">INITIAL BALANCE</label>
+            <input id="newAccBalance" type="number" step="0.01" min="0" class="chrome-input" value="0" required />
+          </div>
+          <div>
+            <label class="field-label">CURRENCY</label>
+            <input type="hidden" id="newAccCurrency" value="USD" />
+            <button type="button" class="selector-btn" style="padding:11px 12px;" onclick="openCurrencyModal('newAccount')">
+              <span id="newAccCurrencyLabel" style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">USD</span>
+              <span style="font-size:11px;color:var(--text-secondary);flex-shrink:0;">▼</span>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="chrome-btn">CREATE ACCOUNT</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Settings Sub-Modals -->
   <div id="modalPersonalInfo" class="modal-backdrop">
     <div class="glossy-card modal-box">
@@ -1943,10 +2124,7 @@
       </div>
       <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(148,163,184,0.15);">
         <div class="stat-label" style="margin-bottom:8px;">DATA RESET ZONE</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <button class="secondary-btn" onclick="loadSampleData()">LOAD SAMPLE DATA</button>
-          <button class="danger-btn" onclick="clearAllTrades()">CLEAR ALL TRADES</button>
-        </div>
+        <button class="danger-btn" style="width:100%;" onclick="clearAllTrades()">CLEAR ALL TRADES</button>
       </div>
     </div>
   </div>
@@ -2017,11 +2195,14 @@
   <script>
     const STORAGE_TRADES = 'capitalfx_trades_v2';
     const STORAGE_SETTINGS = 'capitalfx_settings_v2';
+    const STORAGE_ACCOUNTS = 'capitalfx_accounts_v2';
+    const STORAGE_ACTIVE_ACC = 'capitalfx_active_account_v2';
+    const STORAGE_AUTH_UID = 'capitalfx_auth_uid_v2';
 
     const DEFAULT_SETTINGS = {
       traderName: 'Trader Account',
       traderHandle: 'Private CAPITALFX Member',
-      initialBalance: 10000,
+      initialBalance: 0,
       currency: 'USD',
       pin: '',
       privacyMode: false,
@@ -2102,75 +2283,12 @@
       { symbol: 'AAPL', name: 'Apple Inc. Stock', cat: 'Stocks' }
     ];
 
-    const SAMPLE_TRADES = [
-      {
-        id: 'cfx-1',
-        pair: 'XAUUSD',
-        side: 'BUY',
-        lot: 0.50,
-        entry: 2342.00,
-        sl: 2336.00,
-        tp: 2354.00,
-        exit: 2350.50,
-        pnl: 224.80,
-        dateTime: '2026-11-18T14:20',
-        session: 'London',
-        strategy: 'Breakout',
-        emotion: 'Disciplined',
-        notes: 'H1 structure breakout during London session with demand rejection confirmation.'
-      },
-      {
-        id: 'cfx-2',
-        pair: 'NAS100',
-        side: 'BUY',
-        lot: 0.20,
-        entry: 19840.00,
-        sl: 19790.00,
-        tp: 19950.00,
-        exit: 19790.00,
-        pnl: -100.00,
-        dateTime: '2026-11-26T21:15',
-        session: 'New York',
-        strategy: 'Breakout',
-        emotion: 'FOMO',
-        notes: 'Hit stop loss during US Open news release.'
-      },
-      {
-        id: 'cfx-3',
-        pair: 'EURUSD',
-        side: 'SELL',
-        lot: 0.50,
-        entry: 1.0865,
-        sl: 1.0890,
-        tp: 1.0815,
-        exit: 1.0822,
-        pnl: 215.00,
-        dateTime: '2026-12-04T19:45',
-        session: 'New York',
-        strategy: 'Supply & Demand',
-        emotion: 'Calm',
-        notes: 'Valid H4 supply zone, entered after M15 bearish engulfing.'
-      },
-      {
-        id: 'cfx-4',
-        pair: 'XAUUSD',
-        side: 'BUY',
-        lot: 1.00,
-        entry: 2365.50,
-        sl: 2360.00,
-        tp: 2375.00,
-        exit: 2375.00,
-        pnl: 186.50,
-        dateTime: '2026-12-06T15:10',
-        session: 'London',
-        strategy: 'Trend Following',
-        emotion: 'Disciplined',
-        notes: 'London–NY bullish trend continuation, clean TP hit.'
-      }
-    ];
+    const SAMPLE_TRADES = [];
 
     let trades = [];
     let settings = { ...DEFAULT_SETTINGS };
+    let accounts = [];
+    let activeAccountId = 'acc-default';
     let dashChartRange = 'ALL';
     let dashSelectedNodeIdx = null;
     let dashCurrentPoints = [];
@@ -2341,7 +2459,11 @@
         userVaultRef.off();
         userVaultRef = null;
       }
+      localStorage.removeItem(STORAGE_AUTH_UID);
+      hasPromptedInitialPin = false;
+      isVaultLocked = false;
       firebaseAuth.signOut().then(() => {
+        updateScreenVisibility();
         showToast('Signed out');
       });
     }
@@ -2354,9 +2476,12 @@
 
     function syncToCloud() {
       if (!userVaultRef || !currentUser || isApplyingCloudUpdate) return;
+      syncActiveAccountFromState();
       userVaultRef.set({
         trades,
         settings,
+        accounts,
+        activeAccountId,
         email: currentUser.email || '',
         updatedAt: Date.now()
       }).then(() => {
@@ -2385,13 +2510,30 @@
         try {
           if (data.settings) {
             settings = { ...DEFAULT_SETTINGS, ...data.settings };
-            localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(settings));
             applyTheme();
+            if (!hasPromptedInitialPin && settings.pin) {
+              isVaultLocked = true;
+              hasPromptedInitialPin = true;
+              enteredPinBuffer = '';
+              renderPinDots(false);
+              updateScreenVisibility();
+            }
           }
-          if ('trades' in data) {
-            trades = normalizeTradesFromCloud(data.trades);
-            localStorage.setItem(STORAGE_TRADES, JSON.stringify(trades));
+          if (Array.isArray(data.accounts) && data.accounts.length > 0) {
+            accounts = data.accounts.map(a => ({
+              ...a,
+              trades: normalizeTradesFromCloud(a.trades)
+            }));
+            activeAccountId = data.activeAccountId || accounts[0].id;
+            ensureAccountsInitialized();
+          } else {
+            if ('trades' in data) {
+              trades = normalizeTradesFromCloud(data.trades);
+            }
+            accounts = [];
+            ensureAccountsInitialized();
           }
+          persistLocalState();
           refreshAllViews();
         } finally {
           isApplyingCloudUpdate = false;
@@ -2406,6 +2548,12 @@
     }
 
     function initFirebaseSync() {
+      const isHttpOrigin = location.protocol === 'http:' || location.protocol === 'https:';
+      if (!isHttpOrigin) {
+        setCloudStatus('PREVIEW MODE', '#38bdf8');
+        updateScreenVisibility();
+        return;
+      }
       if (typeof firebase === 'undefined' || !firebase.initializeApp) {
         setCloudStatus('LOCAL VAULT', '#94a3b8');
         return;
@@ -2416,6 +2564,8 @@
         }
         firebaseAuth = firebase.auth();
         firebaseDb = firebase.database();
+
+        firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
 
         firebaseAuth.getRedirectResult().catch((err) => {
           if (err && err.code) showAuthError(mapAuthError(err));
@@ -2431,12 +2581,12 @@
         });
 
         firebaseAuth.onAuthStateChanged((user) => {
+          authResolved = true;
           currentUser = user;
-          const authGate = document.getElementById('authGate');
           const emailLabel = document.getElementById('setCloudEmailLabel');
 
           if (user) {
-            if (authGate) authGate.classList.remove('locked');
+            localStorage.setItem(STORAGE_AUTH_UID, user.uid);
             if (emailLabel) emailLabel.textContent = user.email || 'Google Account Connected';
             if (settings.traderName === 'Trader Account' && user.displayName) {
               settings.traderName = user.displayName;
@@ -2446,14 +2596,15 @@
             attachUserDatabase(user);
             refreshAllViews();
           } else {
+            localStorage.removeItem(STORAGE_AUTH_UID);
             if (userVaultRef) {
               userVaultRef.off();
               userVaultRef = null;
             }
-            if (authGate) authGate.classList.add('locked');
             if (emailLabel) emailLabel.textContent = 'Not connected';
             setCloudStatus('LOCKED', '#94a3b8');
           }
+          updateScreenVisibility();
         });
       } catch (e) {
         console.warn('Firebase init failed:', e);
@@ -2474,28 +2625,182 @@
           trades = savedTrades;
         } else {
           trades = [...SAMPLE_TRADES];
-          localStorage.setItem(STORAGE_TRADES, JSON.stringify(trades));
         }
       } catch (e) {
         trades = [...SAMPLE_TRADES];
       }
 
+      try {
+        const savedAccounts = JSON.parse(localStorage.getItem(STORAGE_ACCOUNTS));
+        const savedActive = localStorage.getItem(STORAGE_ACTIVE_ACC);
+        if (Array.isArray(savedAccounts) && savedAccounts.length > 0) {
+          accounts = savedAccounts;
+          activeAccountId = savedActive || accounts[0].id;
+        }
+      } catch (e) {}
+      ensureAccountsInitialized();
+      persistLocalState();
+
       applyTheme();
       if (settings.pin) {
-        document.getElementById('vaultGate').classList.add('locked');
+        isVaultLocked = true;
+        hasPromptedInitialPin = true;
+        enteredPinBuffer = '';
+        renderPinDots(false);
       }
+      updateScreenVisibility();
       refreshAllViews();
       initFirebaseSync();
     }
 
-    function saveTrades() {
+    function ensureAccountsInitialized() {
+      if (!Array.isArray(accounts) || accounts.length === 0) {
+        accounts = [{
+          id: 'acc-default',
+          name: settings.traderName || 'Trader Account',
+          handle: settings.traderHandle || 'Private CAPITALFX Member',
+          initialBalance: Number.isFinite(Number(settings.initialBalance)) ? Number(settings.initialBalance) : 0,
+          currency: settings.currency || 'USD',
+          trades: Array.isArray(trades) ? [...trades] : []
+        }];
+        activeAccountId = 'acc-default';
+      }
+      let active = accounts.find(a => a.id === activeAccountId);
+      if (!active) {
+        active = accounts[0];
+        activeAccountId = active.id;
+      }
+      trades = Array.isArray(active.trades) ? active.trades : [];
+      settings.traderName = active.name;
+      settings.traderHandle = active.handle;
+      settings.initialBalance = Number.isFinite(Number(active.initialBalance)) ? Number(active.initialBalance) : 0;
+      settings.currency = active.currency || 'USD';
+    }
+
+    function syncActiveAccountFromState() {
+      if (!Array.isArray(accounts) || accounts.length === 0) {
+        ensureAccountsInitialized();
+        return;
+      }
+      const active = accounts.find(a => a.id === activeAccountId) || accounts[0];
+      active.name = settings.traderName;
+      active.handle = settings.traderHandle;
+      active.initialBalance = Number(settings.initialBalance) || 0;
+      active.currency = settings.currency || 'USD';
+      active.trades = [...trades];
+    }
+
+    function persistLocalState() {
+      syncActiveAccountFromState();
       localStorage.setItem(STORAGE_TRADES, JSON.stringify(trades));
+      localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(settings));
+      localStorage.setItem(STORAGE_ACCOUNTS, JSON.stringify(accounts));
+      localStorage.setItem(STORAGE_ACTIVE_ACC, activeAccountId);
+    }
+
+    function saveTrades() {
+      persistLocalState();
       syncToCloud();
     }
 
     function saveSettings() {
-      localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(settings));
+      persistLocalState();
       syncToCloud();
+    }
+
+    function openAccountManager() {
+      renderAccountsManager();
+      openModal('modalAccountManager');
+    }
+
+    function renderAccountsManager() {
+      ensureAccountsInitialized();
+      const el = document.getElementById('accountsManagerList');
+      if (!el) return;
+      el.innerHTML = accounts.map(acc => {
+        const isCurrent = acc.id === activeAccountId;
+        const count = Array.isArray(acc.trades) ? acc.trades.length : 0;
+        const symObj = CURRENCIES.find(c => c.code === (acc.currency || 'USD'));
+        const sym = symObj ? symObj.symbol : '$';
+        const balStr = `${sym}${(Number(acc.initialBalance) || 0).toLocaleString('en-US')}`;
+        return `
+          <div class="option-card ${isCurrent ? 'selected' : ''}" onclick="switchAccount('${acc.id}')">
+            <div style="min-width:0;flex:1;padding-right:8px;">
+              <div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(acc.name)}</div>
+              <div style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(acc.handle || 'Trading Account')} • ${acc.currency || 'USD'} ${balStr} • ${count} trades</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <span class="${isCurrent ? 'badge-selected' : 'badge-choose'}">${isCurrent ? 'ACTIVE' : 'SWITCH'}</span>
+              ${accounts.length > 1 ? `<button type="button" class="icon-btn" style="width:30px;height:30px;border-radius:9px;color:#fca5a5;" onclick="event.stopPropagation(); deleteAccount('${acc.id}')" title="Delete Account">✕</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function switchAccount(accId) {
+      const target = accounts.find(a => a.id === accId);
+      if (!target) return;
+      activeAccountId = accId;
+      ensureAccountsInitialized();
+      dashSelectedNodeIdx = null;
+      anSelectedNodeIdx = null;
+      persistLocalState();
+      syncToCloud();
+      closeModal('modalAccountManager');
+      refreshAllViews();
+      showToast(`Switched to ${target.name}`);
+    }
+
+    function openAddAccountModal() {
+      closeModal('modalAccountManager');
+      document.getElementById('newAccName').value = '';
+      document.getElementById('newAccHandle').value = '';
+      document.getElementById('newAccBalance').value = '0';
+      const defCurr = settings.currency || 'USD';
+      document.getElementById('newAccCurrency').value = defCurr;
+      document.getElementById('newAccCurrencyLabel').textContent = defCurr;
+      openModal('modalAddAccount');
+    }
+
+    function createNewAccount(e) {
+      e.preventDefault();
+      const name = document.getElementById('newAccName').value.trim() || `Account ${accounts.length + 1}`;
+      const handle = document.getElementById('newAccHandle').value.trim() || 'Private CAPITALFX Account';
+      const initialBalance = parseFloat(document.getElementById('newAccBalance').value) || 0;
+      const currency = document.getElementById('newAccCurrency').value || 'USD';
+      const newAcc = {
+        id: `acc-${Date.now()}`,
+        name,
+        handle,
+        initialBalance,
+        currency,
+        trades: []
+      };
+      accounts.push(newAcc);
+      activeAccountId = newAcc.id;
+      ensureAccountsInitialized();
+      dashSelectedNodeIdx = null;
+      anSelectedNodeIdx = null;
+      persistLocalState();
+      syncToCloud();
+      closeModal('modalAddAccount');
+      refreshAllViews();
+      showToast(`Account "${name}" created`);
+    }
+
+    function deleteAccount(accId) {
+      if (accounts.length <= 1) return;
+      accounts = accounts.filter(a => a.id !== accId);
+      if (activeAccountId === accId) {
+        activeAccountId = accounts[0].id;
+      }
+      ensureAccountsInitialized();
+      persistLocalState();
+      syncToCloud();
+      renderAccountsManager();
+      refreshAllViews();
+      showToast('Account removed');
     }
 
     function showToast(msg) {
@@ -2621,13 +2926,85 @@
       document.getElementById(id).classList.remove('open');
     }
 
-    function unlockVault() {
-      const val = document.getElementById('vaultPinInput').value.trim();
-      if (val === settings.pin) {
-        document.getElementById('vaultGate').classList.remove('locked');
-        document.getElementById('vaultPinInput').value = '';
+    let enteredPinBuffer = '';
+    let isVaultLocked = false;
+    let authResolved = false;
+    let hasPromptedInitialPin = false;
+
+    function updateScreenVisibility() {
+      const isHttpOrigin = location.protocol === 'http:' || location.protocol === 'https:';
+      const hasCachedAuth = !!localStorage.getItem(STORAGE_AUTH_UID);
+      const needsAuth = isHttpOrigin && !currentUser && (authResolved || !hasCachedAuth);
+      const authGate = document.getElementById('authGate');
+      const vaultGate = document.getElementById('vaultGate');
+      const appShell = document.getElementById('appShell');
+
+      if (needsAuth) {
+        if (authGate) authGate.classList.add('locked');
+        if (vaultGate) vaultGate.classList.remove('locked');
+        if (appShell) appShell.style.display = 'none';
+      } else if (isVaultLocked && settings.pin) {
+        if (authGate) authGate.classList.remove('locked');
+        if (vaultGate) vaultGate.classList.add('locked');
+        if (appShell) appShell.style.display = 'none';
       } else {
+        if (authGate) authGate.classList.remove('locked');
+        if (vaultGate) vaultGate.classList.remove('locked');
+        if (appShell) appShell.style.display = 'block';
+      }
+    }
+
+    function renderPinDots(isError = false) {
+      const row = document.getElementById('pinDotsRow');
+      if (!row) return;
+      const targetLen = Math.max(4, (settings.pin || '').length);
+      let html = '';
+      for (let i = 0; i < targetLen; i++) {
+        const cls = isError ? 'pin-dot error' : (i < enteredPinBuffer.length ? 'pin-dot filled' : 'pin-dot');
+        html += `<span class="${cls}"></span>`;
+      }
+      row.innerHTML = html;
+      if (isError) {
+        row.classList.remove('shake');
+        void row.offsetWidth;
+        row.classList.add('shake');
+      }
+    }
+
+    function pressPinDigit(digit) {
+      const targetLen = Math.max(4, (settings.pin || '').length);
+      if (enteredPinBuffer.length >= targetLen) return;
+      enteredPinBuffer += digit;
+      renderPinDots(false);
+      if (enteredPinBuffer.length === targetLen) {
+        setTimeout(verifyPinBuffer, 90);
+      }
+    }
+
+    function backspacePinDigit() {
+      if (!enteredPinBuffer.length) return;
+      enteredPinBuffer = enteredPinBuffer.slice(0, -1);
+      renderPinDots(false);
+    }
+
+    function clearPinDigits() {
+      enteredPinBuffer = '';
+      renderPinDots(false);
+    }
+
+    function verifyPinBuffer() {
+      if (enteredPinBuffer === settings.pin) {
+        isVaultLocked = false;
+        enteredPinBuffer = '';
+        renderPinDots(false);
+        updateScreenVisibility();
+      } else {
+        renderPinDots(true);
         showToast('Incorrect PIN');
+        setTimeout(() => {
+          enteredPinBuffer = '';
+          renderPinDots(false);
+        }, 420);
       }
     }
 
@@ -2636,8 +3013,23 @@
         showToast('Set a PIN in Settings > App Security');
         return;
       }
-      document.getElementById('vaultGate').classList.add('locked');
+      isVaultLocked = true;
+      enteredPinBuffer = '';
+      renderPinDots(false);
+      updateScreenVisibility();
     }
+
+    window.addEventListener('keydown', (e) => {
+      const gate = document.getElementById('vaultGate');
+      if (!gate || !gate.classList.contains('locked')) return;
+      if (/^[0-9]$/.test(e.key)) {
+        pressPinDigit(e.key);
+      } else if (e.key === 'Backspace') {
+        backspacePinDigit();
+      } else if (e.key === 'Escape') {
+        clearPinDigits();
+      }
+    });
 
     function togglePrivacyMode() {
       settings.privacyMode = !settings.privacyMode;
@@ -2842,6 +3234,8 @@
 
     function renderDashboard() {
       const stats = computeStats(trades, Number(settings.initialBalance) || 0);
+      const dashAccEl = document.getElementById('dashAccountName');
+      if (dashAccEl) dashAccEl.textContent = settings.traderName;
       document.getElementById('hdrCurrency').textContent = settings.currency;
       document.getElementById('dashCurrBadge').textContent = settings.currency;
       document.getElementById('dashBalance').textContent = fmtMoney(stats.endBalance);
@@ -3588,10 +3982,10 @@
       }
       const dd = String(d.getDate()).padStart(2, '0');
       const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const yyyy = d.getFullYear();
+      const yy = String(d.getFullYear()).slice(-2);
       const hh = String(d.getHours()).padStart(2, '0');
       const min = String(d.getMinutes()).padStart(2, '0');
-      labelEl.textContent = `${dd}/${mm}/${yyyy}, ${hh}.${min}`;
+      labelEl.textContent = `${dd}/${mm}/${yy} ${hh}:${min}`;
     }
 
     function setTradeSide(side) {
@@ -3743,6 +4137,8 @@
       document.getElementById('setProfileName').textContent = settings.traderName;
       document.getElementById('setProfileSub').textContent = settings.traderHandle;
       document.getElementById('setCurrLabel').textContent = settings.currency;
+      const accCountEl = document.getElementById('setAccountCount');
+      if (accCountEl) accCountEl.textContent = accounts.length;
     }
 
     function savePersonalInfo() {
@@ -3755,10 +4151,16 @@
       showToast('Profile saved');
     }
 
-    function openCurrencyModal() {
+    let currencyModalMode = 'settings';
+
+    function openCurrencyModal(mode = 'settings') {
+      currencyModalMode = mode;
+      const currentCode = mode === 'newAccount'
+        ? (document.getElementById('newAccCurrency').value || 'USD')
+        : settings.currency;
       const container = document.getElementById('currencyOptionsList');
       container.innerHTML = CURRENCIES.map(c => {
-        const selected = settings.currency === c.code;
+        const selected = currentCode === c.code;
         return `
           <div class="option-card ${selected ? 'selected' : ''}" onclick="selectCurrency('${c.code}')">
             <div>
@@ -3773,6 +4175,12 @@
     }
 
     function selectCurrency(code) {
+      if (currencyModalMode === 'newAccount') {
+        document.getElementById('newAccCurrency').value = code;
+        document.getElementById('newAccCurrencyLabel').textContent = code;
+        closeModal('modalCurrency');
+        return;
+      }
       settings.currency = code;
       saveSettings();
       closeModal('modalCurrency');

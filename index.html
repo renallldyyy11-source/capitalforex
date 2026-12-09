@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="dark">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -26,6 +26,8 @@
       --profit-dim: rgba(16, 185, 129, 0.15);
       --loss-red: #ef4444;
       --loss-dim: rgba(239, 68, 68, 0.15);
+      --amber-warn: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.15);
       --text-primary: #f8fafc;
       --text-secondary: #94a3b8;
       --text-muted: #64748b;
@@ -278,15 +280,19 @@
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
       margin-bottom: 14px;
     }
 
     .grid-3 {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
+    }
+
+    .grid-2 > *, .grid-3 > * {
+      min-width: 0;
     }
 
     /* Badges & Text Colors */
@@ -294,6 +300,7 @@
     .c-loss { color: var(--loss-red) !important; }
     .c-blue { color: var(--cool-blue) !important; }
     .c-silver { color: #e2e8f0 !important; }
+    .c-amber { color: var(--amber-warn) !important; }
     .mono { font-family: var(--font-mono); }
 
     .badge-active {
@@ -341,6 +348,49 @@
       color: var(--loss-red);
     }
 
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag-chip {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .tag-chip.session {
+      background: var(--cool-blue-dim);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+
+    .tag-chip.strategy {
+      background: rgba(226, 232, 240, 0.08);
+      border-color: rgba(226, 232, 240, 0.28);
+      color: #f1f5f9;
+    }
+
+    .tag-chip.emotion-good {
+      background: var(--profit-dim);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #a7f3d0;
+    }
+
+    .tag-chip.emotion-warn {
+      background: var(--amber-dim);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+    }
+
     /* Buttons & Pills */
     .pill-group {
       display: flex;
@@ -378,6 +428,12 @@
       background: var(--loss-dim);
       border-color: rgba(239, 68, 68, 0.55);
       color: #fecaca;
+    }
+
+    .pill-btn.amber-active {
+      background: var(--amber-dim);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fde68a;
     }
 
     .chrome-btn {
@@ -782,10 +838,53 @@
       .glossy-card, .trade-card { border: 1px solid #ccc !important; background: #fff !important; color: #000 !important; box-shadow: none !important; }
     }
   </style>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 </head>
 <body>
   <div class="ambient-glow"></div>
-  <div id="toastBar" class="toast-bar">Tersimpan</div>
+  <div id="toastBar" class="toast-bar">Saved</div>
+
+  <!-- Firebase Auth Gate -->
+  <div id="authGate" class="vault-gate" style="z-index:125;">
+    <div class="glossy-card" style="width:100%;max-width:380px;padding:26px 22px;text-align:center;">
+      <div class="brand-emblem" style="width:52px;height:52px;margin:0 auto 12px;border-radius:16px;">
+        <span class="chrome-brand" style="font-size:15px;">CFX</span>
+      </div>
+      <div class="chrome-brand" style="font-size:20px;margin-bottom:4px;">CAPITALFX</div>
+      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:18px;">Sign in to sync your private trading journal vault to Firebase Cloud.</p>
+
+      <button type="button" class="chrome-btn" style="display:flex;align-items:center;justify-content:center;gap:9px;margin-bottom:14px;" onclick="signInWithGoogle()">
+        <svg width="16" height="16" viewBox="0 0 24 24">
+          <path fill="#030305" d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27c3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10c5.35 0 9.25-3.67 9.25-9.09c0-1.15-.15-1.81-.15-1.81Z"/>
+        </svg>
+        <span>SIGN IN WITH GOOGLE</span>
+      </button>
+
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <div style="flex:1;height:1px;background:rgba(148,163,184,0.2);"></div>
+        <span style="font-size:10.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;">or email</span>
+        <div style="flex:1;height:1px;background:rgba(148,163,184,0.2);"></div>
+      </div>
+
+      <form onsubmit="handleEmailAuth(event)" style="text-align:left;">
+        <div style="margin-bottom:10px;">
+          <label class="field-label">EMAIL</label>
+          <input id="authEmailInput" type="email" class="chrome-input" style="font-family:var(--font-sans);" required />
+        </div>
+        <div style="margin-bottom:14px;">
+          <label class="field-label">PASSWORD</label>
+          <input id="authPasswordInput" type="password" minlength="6" class="chrome-input" required />
+        </div>
+        <div id="authErrorText" style="display:none;font-size:11.5px;color:#fca5a5;margin-bottom:12px;text-align:center;"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="submit" class="secondary-btn" style="padding:11px;border-color:var(--cool-blue);color:#e0f2fe;">SIGN IN</button>
+          <button type="button" class="secondary-btn" style="padding:11px;" onclick="registerWithEmail()">REGISTER</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Private Vault Gate -->
   <div id="vaultGate" class="vault-gate">
@@ -794,9 +893,9 @@
         <span class="chrome-brand" style="font-size:16px;">CFX</span>
       </div>
       <div class="chrome-brand" style="font-size:21px;margin-bottom:6px;">CAPITALFX</div>
-      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:20px;">Brankas Jurnal Privat Terkunci. Masukkan PIN keamanan untuk membuka akses.</p>
+      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:20px;">Private Journal Vault is locked. Enter your security PIN to unlock.</p>
       <input id="vaultPinInput" type="password" inputmode="numeric" maxlength="8" class="chrome-input" placeholder="••••" style="text-align:center;font-size:20px;letter-spacing:0.35em;margin-bottom:14px;" />
-      <button class="chrome-btn" onclick="unlockVault()">BUKA BRANKAS</button>
+      <button class="chrome-btn" onclick="unlockVault()">UNLOCK VAULT</button>
     </div>
   </div>
 
@@ -810,18 +909,18 @@
         <div>
           <div class="chrome-brand" style="font-size:17px;line-height:1.1;">CAPITALFX</div>
           <div class="brand-sub">
-            <span class="pulse-dot"></span>
-            <span>PRIVATE VAULT • <span id="hdrCurrency">USD</span></span>
+            <span id="cloudStatusDot" class="pulse-dot"></span>
+            <span><span id="cloudStatusText">LOCAL VAULT</span> • <span id="hdrCurrency">USD</span></span>
           </div>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;">
-        <button class="icon-btn" onclick="togglePrivacyMode()" title="Sembunyikan / Tampilkan Saldo" aria-label="Privacy Mode">
+        <button class="icon-btn" onclick="togglePrivacyMode()" title="Hide / Show Balance" aria-label="Privacy Mode">
           <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
           </svg>
         </button>
-        <button class="icon-btn" onclick="lockVaultNow()" title="Kunci Brankas" aria-label="Lock Vault">
+        <button class="icon-btn" onclick="lockVaultNow()" title="Lock Vault" aria-label="Lock Vault">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
           </svg>
@@ -905,7 +1004,7 @@
               <span id="dashNodePair" class="mono" style="font-weight:700;font-size:13px;">INITIAL</span>
               <span id="dashNodeSide" class="badge-curr" style="font-size:9.5px;padding:2px 6px;">START</span>
             </div>
-            <div id="dashNodeDate" style="font-size:11px;color:var(--text-secondary);">Ketuk titik bulat pada grafik</div>
+            <div id="dashNodeDate" style="font-size:11px;color:var(--text-secondary);">Tap any node on the chart</div>
             <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Balance: <span id="dashNodeBal" class="mono c-silver">$10,000.00</span></div>
           </div>
           <div style="text-align:right;">
@@ -926,7 +1025,7 @@
             <div class="section-eyebrow" style="margin-bottom:2px;">LATEST HISTORY</div>
             <div style="font-size:16px;font-weight:700;">Recent Trades</div>
           </div>
-          <button class="pill-btn" onclick="switchView('journal')">SEMUA</button>
+          <button class="pill-btn" onclick="switchView('journal')">VIEW ALL</button>
         </div>
         <div id="dashRecentList"></div>
       </div>
@@ -945,14 +1044,14 @@
       <!-- Summary Cards -->
       <div class="grid-2">
         <div class="glossy-card stat-card">
-          <div class="stat-label">TOTAL TRANSAKSI</div>
+          <div class="stat-label">TOTAL TRADES</div>
           <div id="jrnTotalCount" class="stat-val c-blue">0</div>
-          <div class="stat-sub">Sesuai filter aktif</div>
+          <div class="stat-sub">Matching active filters</div>
         </div>
         <div class="glossy-card stat-card">
           <div class="stat-label">NET PROFIT / LOSS</div>
           <div id="jrnNetPnl" class="stat-val c-profit">+$0.00</div>
-          <div class="stat-sub">Akumulasi bersih</div>
+          <div class="stat-sub">Net accumulation</div>
         </div>
         <div class="glossy-card stat-card">
           <div class="stat-label">WIN RATE</div>
@@ -962,14 +1061,14 @@
         <div class="glossy-card stat-card">
           <div class="stat-label">TOTAL VOLUME</div>
           <div id="jrnTotalLot" class="stat-val c-silver">0.00 Lot</div>
-          <div class="stat-sub">Akumulasi ukuran lot</div>
+          <div class="stat-sub">Accumulated lot size</div>
         </div>
       </div>
 
       <!-- Filter Transaksi -->
       <div class="glossy-card" style="padding:15px;margin-bottom:14px;">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;">
-          <span class="stat-label">FILTER TRANSAKSI</span>
+          <span class="stat-label">FILTER TRADES</span>
           <div class="pill-group">
             <button id="jrnOutcomeAll" class="pill-btn active" onclick="setJournalOutcome('ALL')">All</button>
             <button id="jrnOutcomeProfit" class="pill-btn" onclick="setJournalOutcome('PROFIT')">Profit</button>
@@ -979,16 +1078,16 @@
 
         <div class="grid-3" style="margin-bottom:10px;">
           <div>
-            <label class="field-label">TANGGAL</label>
+            <label class="field-label">DATE</label>
             <button type="button" class="selector-btn" onclick="openJournalDateModal()">
-              <span id="jrnDateLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Semua</span>
+              <span id="jrnDateLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">All</span>
               <span style="font-size:10px;color:var(--text-secondary);">▼</span>
             </button>
           </div>
           <div>
             <label class="field-label">PAIR</label>
             <button type="button" class="selector-btn" onclick="openJournalPairModal()">
-              <span id="jrnPairLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Semua</span>
+              <span id="jrnPairLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">All</span>
               <span style="font-size:10px;color:var(--text-secondary);">▼</span>
             </button>
           </div>
@@ -1001,7 +1100,7 @@
           </div>
         </div>
 
-        <input id="jrnSearchInput" type="text" class="chrome-input" placeholder="Cari catatan trading atau setup..." oninput="renderJournal()" />
+        <input id="jrnSearchInput" type="text" class="chrome-input" placeholder="Search pair, session, strategy, emotion, or notes..." oninput="renderJournal()" />
       </div>
 
       <div id="journalCardsList"></div>
@@ -1018,18 +1117,18 @@
 
       <!-- Filter Periode & Donut Profit/Loss -->
       <div class="glossy-card" style="padding:14px;margin-bottom:16px;">
-        <div class="stat-label" style="margin-bottom:9px;">PERIODE ANALISIS</div>
+        <div class="stat-label" style="margin-bottom:9px;">ANALYSIS PERIOD</div>
         <button type="button" class="selector-btn" style="padding:12px 13px;" onclick="openAnalyticsPeriodModal()">
           <span id="anPeriodLabel" style="font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">All Time</span>
           <span style="font-size:11px;color:var(--text-secondary);flex-shrink:0;">▼</span>
         </button>
         <div id="anCustomDateBox" class="grid-2" style="display:none;margin-top:11px;margin-bottom:0;">
           <div>
-            <label class="field-label">DARI TANGGAL</label>
+            <label class="field-label">FROM DATE</label>
             <input id="anDateStart" type="date" class="chrome-input" onchange="renderAnalytics()" />
           </div>
           <div>
-            <label class="field-label">SAMPAI TANGGAL</label>
+            <label class="field-label">TO DATE</label>
             <input id="anDateEnd" type="date" class="chrome-input" onchange="renderAnalytics()" />
           </div>
         </div>
@@ -1097,14 +1196,14 @@
         <div class="glossy-card stat-card">
           <div class="stat-label">EXPECTANCY</div>
           <div id="anExpectancy" class="stat-val c-profit">+$0.00</div>
-          <div class="stat-sub">Rata-rata per trade</div>
+          <div class="stat-sub">Average per trade</div>
         </div>
       </div>
 
       <!-- EQUITY CURVE -->
       <div class="glossy-card" style="padding:16px;margin-bottom:16px;">
         <div class="section-eyebrow" style="margin-bottom:2px;">EQUITY CURVE</div>
-        <div style="font-size:16px;font-weight:700;margin-bottom:10px;">Kurva Saldo Tertutup</div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:10px;">Closed Balance Curve</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
           <span id="anEqStartBadge" class="badge-curr">Start: $10,000</span>
           <span id="anEqEndBadge" class="badge-active">End: $10,000</span>
@@ -1116,7 +1215,7 @@
               <span id="anNodePair" class="mono" style="font-weight:700;font-size:13px;">INITIAL</span>
               <span id="anNodeSide" class="badge-curr" style="font-size:9.5px;padding:2px 6px;">START</span>
             </div>
-            <div id="anNodeDate" style="font-size:11px;color:var(--text-secondary);">Ketuk titik grafik</div>
+            <div id="anNodeDate" style="font-size:11px;color:var(--text-secondary);">Tap chart node</div>
             <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Balance: <span id="anNodeBal" class="mono c-silver">$10,000.00</span></div>
           </div>
           <div style="text-align:right;">
@@ -1133,7 +1232,7 @@
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
           <div>
             <div class="section-eyebrow" style="margin-bottom:2px;">MONTHLY PERFORMANCE</div>
-            <div style="font-size:16px;font-weight:700;">Profit, Loss & Perbandingan MoM</div>
+            <div style="font-size:16px;font-weight:700;">Profit, Loss & MoM Comparison</div>
           </div>
           <div style="display:flex;gap:10px;font-size:11px;">
             <span class="c-profit">■ Profit</span>
@@ -1150,22 +1249,22 @@
         <div class="glossy-card stat-card">
           <div class="stat-label">AVERAGE WIN</div>
           <div id="anAvgWin" class="stat-val c-profit">+$0.00</div>
-          <div class="stat-sub">Rata-rata profit</div>
+          <div class="stat-sub">Average profit</div>
         </div>
         <div class="glossy-card stat-card">
           <div class="stat-label">AVERAGE LOSS</div>
           <div id="anAvgLoss" class="stat-val c-loss">-$0.00</div>
-          <div class="stat-sub">Rata-rata kerugian</div>
+          <div class="stat-sub">Average loss</div>
         </div>
         <div class="glossy-card stat-card">
           <div class="stat-label">WINNING TRADES</div>
           <div id="anWinTrades" class="stat-val c-profit">0</div>
-          <div class="stat-sub">Total posisi profit</div>
+          <div class="stat-sub">Total winning positions</div>
         </div>
         <div class="glossy-card stat-card">
           <div class="stat-label">LOSING TRADES</div>
           <div id="anLossTrades" class="stat-val c-loss">0</div>
-          <div class="stat-sub">Total posisi loss</div>
+          <div class="stat-sub">Total losing positions</div>
         </div>
         <div class="glossy-card stat-card">
           <div class="stat-label">RISK/REWARD RATIO</div>
@@ -1178,6 +1277,17 @@
           <div id="anMaxDdAmt" class="stat-sub">-$0.00 Peak to Valley</div>
         </div>
       </div>
+
+      <!-- SESSION PERFORMANCE -->
+      <div class="section-eyebrow">SESSION PERFORMANCE</div>
+      <div id="anSessionList" style="margin-bottom:16px;"></div>
+
+      <!-- STRATEGY & EMOTION ANALYTICS -->
+      <div class="section-eyebrow">STRATEGY PERFORMANCE</div>
+      <div id="anStrategyList" style="margin-bottom:16px;"></div>
+
+      <div class="section-eyebrow">PSYCHOLOGY / EMOTION IMPACT</div>
+      <div id="anEmotionList" style="margin-bottom:16px;"></div>
 
       <!-- PAIR PERFORMANCE -->
       <div class="section-eyebrow">PAIR PERFORMANCE</div>
@@ -1228,7 +1338,7 @@
               </div>
               <div>
                 <div style="font-size:14px;font-weight:600;">Personal Information</div>
-                <div style="font-size:11.5px;color:var(--text-secondary);">Nama dan informasi akun</div>
+                <div style="font-size:11.5px;color:var(--text-secondary);">Name and account details</div>
               </div>
             </div>
             <span style="color:var(--text-secondary);font-size:16px;">›</span>
@@ -1243,7 +1353,22 @@
               </div>
               <div>
                 <div style="font-size:14px;font-weight:600;">Currency Settings</div>
-                <div style="font-size:11.5px;color:var(--text-secondary);">Mata uang utama jurnal (<span id="setCurrLabel" class="c-blue">USD</span>)</div>
+                <div style="font-size:11.5px;color:var(--text-secondary);">Primary journal currency (<span id="setCurrLabel" class="c-blue">USD</span>)</div>
+              </div>
+            </div>
+            <span style="color:var(--text-secondary);font-size:16px;">›</span>
+          </div>
+
+          <div class="settings-row" onclick="signOutFirebase()">
+            <div class="settings-row-left">
+              <div class="settings-icon-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+              </div>
+              <div>
+                <div style="font-size:14px;font-weight:600;color:#fca5a5;">Sign Out (Logout)</div>
+                <div id="setCloudEmailLabel" style="font-size:11.5px;color:var(--text-secondary);">Not connected</div>
               </div>
             </div>
             <span style="color:var(--text-secondary);font-size:16px;">›</span>
@@ -1264,7 +1389,7 @@
               </div>
               <div>
                 <div style="font-size:14px;font-weight:600;">App Security</div>
-                <div style="font-size:11.5px;color:var(--text-secondary);">Password, PIN dan biometrik</div>
+                <div style="font-size:11.5px;color:var(--text-secondary);">Password, PIN and security</div>
               </div>
             </div>
             <span style="color:var(--text-secondary);font-size:16px;">›</span>
@@ -1279,7 +1404,7 @@
               </div>
               <div>
                 <div style="font-size:14px;font-weight:600;">Privacy</div>
-                <div style="font-size:11.5px;color:var(--text-secondary);">Privasi dan akses data</div>
+                <div style="font-size:11.5px;color:var(--text-secondary);">Privacy and data access</div>
               </div>
             </div>
             <span style="color:var(--text-secondary);font-size:16px;">›</span>
@@ -1300,7 +1425,7 @@
               </div>
               <div>
                 <div style="font-size:14px;font-weight:600;">Backup & Restore</div>
-                <div style="font-size:11.5px;color:var(--text-secondary);">Cadangkan dan pulihkan jurnal</div>
+                <div style="font-size:11.5px;color:var(--text-secondary);">Back up and restore journal</div>
               </div>
             </div>
             <span style="color:var(--text-secondary);font-size:16px;">›</span>
@@ -1315,7 +1440,7 @@
               </div>
               <div>
                 <div style="font-size:14px;font-weight:600;">Export Trading History</div>
-                <div style="font-size:11.5px;color:var(--text-secondary);">Ekspor CSV dan PDF</div>
+                <div style="font-size:11.5px;color:var(--text-secondary);">Export CSV and PDF</div>
               </div>
             </div>
             <span style="color:var(--text-secondary);font-size:16px;">›</span>
@@ -1351,7 +1476,7 @@
               </div>
               <div>
                 <div style="font-size:14px;font-weight:600;">About CAPITALFX</div>
-                <div style="font-size:11.5px;color:var(--text-secondary);">Version, credits dan informasi aplikasi</div>
+                <div style="font-size:11.5px;color:var(--text-secondary);">Version, credits and app info</div>
               </div>
             </div>
             <span style="color:var(--text-secondary);font-size:16px;">›</span>
@@ -1397,7 +1522,7 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
         </svg>
-        <span>Setting</span>
+        <span>Settings</span>
       </button>
     </div>
   </nav>
@@ -1417,24 +1542,24 @@
         <input type="hidden" id="editTradeId" value="" />
         <input type="hidden" id="tradePairInput" value="XAUUSD" />
         <input type="hidden" id="tradeSideInput" value="BUY" />
+        <input type="hidden" id="tradeSessionInput" value="London" />
+        <input type="hidden" id="tradeStrategyInput" value="" />
+        <input type="hidden" id="tradeEmotionInput" value="Disiplin" />
 
         <div class="grid-2">
           <div>
             <label class="field-label">PAIR</label>
-            <button type="button" class="selector-btn" style="padding:10px 12px;" onclick="openPairSelectorModal()">
-              <div style="text-align:left;overflow:hidden;">
-                <div id="selectedPairSymbol" style="font-weight:700;font-size:13px;">XAUUSD</div>
-                <div id="selectedPairDesc" style="font-size:10px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Gold vs US Dollar</div>
-              </div>
-              <span style="font-size:11px;color:var(--text-secondary);">▼</span>
+            <button type="button" class="selector-btn" style="padding:11px 12px;" onclick="openPairSelectorModal()">
+              <span id="selectedPairSymbol" style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">XAUUSD</span>
+              <span style="font-size:11px;color:var(--text-secondary);flex-shrink:0;">▼</span>
             </button>
           </div>
 
           <div>
-            <label class="field-label">TIPE (BUY / SELL)</label>
+            <label class="field-label">TYPE (BUY / SELL)</label>
             <div class="grid-2" style="gap:6px;margin-bottom:0;">
-              <button type="button" id="btnSideBuy" class="pill-btn profit-active" style="padding:12px 6px;" onclick="setTradeSide('BUY')">BUY</button>
-              <button type="button" id="btnSideSell" class="pill-btn" style="padding:12px 6px;" onclick="setTradeSide('SELL')">SELL</button>
+              <button type="button" id="btnSideBuy" class="pill-btn profit-active" style="padding:11px 6px;" onclick="setTradeSide('BUY')">BUY</button>
+              <button type="button" id="btnSideSell" class="pill-btn" style="padding:11px 6px;" onclick="setTradeSide('SELL')">SELL</button>
             </div>
           </div>
         </div>
@@ -1442,39 +1567,39 @@
         <div class="grid-2">
           <div>
             <label class="field-label">LOT SIZE</label>
-            <input id="tradeLot" type="number" step="0.01" min="0.01" class="chrome-input" placeholder="1.00" required />
+            <input id="tradeLot" type="number" step="0.01" min="0.01" class="chrome-input" required />
           </div>
           <div>
             <label class="field-label">PROFIT / LOSS (<span id="formCurrCode">USD</span>)</label>
-            <input id="tradePnl" type="number" step="0.01" class="chrome-input" placeholder="186.50 atau -120.00" required />
+            <input id="tradePnl" type="number" step="0.01" class="chrome-input" required />
           </div>
         </div>
 
         <div class="grid-3" style="margin-bottom:12px;">
           <div>
             <label class="field-label">ENTRY PRICE</label>
-            <input id="tradeEntry" type="number" step="any" class="chrome-input" placeholder="2365.50" required />
+            <input id="tradeEntry" type="number" step="any" class="chrome-input" required />
           </div>
           <div>
             <label class="field-label">STOP LOSS</label>
-            <input id="tradeSl" type="number" step="any" class="chrome-input" placeholder="2360.00" />
+            <input id="tradeSl" type="number" step="any" class="chrome-input" />
           </div>
           <div>
             <label class="field-label">TAKE PROFIT</label>
-            <input id="tradeTp" type="number" step="any" class="chrome-input" placeholder="2375.00" />
+            <input id="tradeTp" type="number" step="any" class="chrome-input" />
           </div>
         </div>
 
         <div class="grid-2">
           <div>
             <label class="field-label">EXIT PRICE</label>
-            <input id="tradeExit" type="number" step="any" class="chrome-input" placeholder="2375.00" required />
+            <input id="tradeExit" type="number" step="any" class="chrome-input" required />
           </div>
           <div>
-            <label class="field-label">TANGGAL & WAKTU</label>
+            <label class="field-label">DATE & TIME</label>
             <div class="datetime-wrap">
               <button type="button" class="selector-btn" style="padding:11px 12px;" onclick="openDateTimePicker()">
-                <span id="tradeDateTimeLabel" style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">08/12/2026, 00.46</span>
+                <span id="tradeDateTimeLabel" style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">-</span>
                 <span style="font-size:11px;color:var(--text-secondary);flex-shrink:0;">▼</span>
               </button>
               <input id="tradeDateTime" type="datetime-local" class="datetime-hidden-input" required onchange="syncDateTimeLabel()" oninput="syncDateTimeLabel()" />
@@ -1482,12 +1607,38 @@
           </div>
         </div>
 
-        <div style="margin-bottom:16px;">
-          <label class="field-label">TRADING NOTES</label>
-          <textarea id="tradeNotes" rows="3" class="chrome-input" style="font-family:var(--font-sans);resize:vertical;" placeholder="Setup, konfirmasi teknikal, emosi, evaluasi..."></textarea>
+        <div class="grid-2">
+          <div>
+            <label class="field-label">TRADING SESSION</label>
+            <button type="button" class="selector-btn" style="padding:11px 12px;" onclick="openSessionSelectorModal()">
+              <span id="selectedSessionTitle" style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">London</span>
+              <span style="font-size:11px;color:var(--text-secondary);flex-shrink:0;">▼</span>
+            </button>
+          </div>
+
+          <div>
+            <label class="field-label">PSYCHOLOGY / EMOTION</label>
+            <button type="button" class="selector-btn" style="padding:11px 12px;" onclick="openEmotionSelectorModal()">
+              <span id="selectedEmotionTitle" style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Disiplin</span>
+              <span style="font-size:11px;color:var(--text-secondary);flex-shrink:0;">▼</span>
+            </button>
+          </div>
         </div>
 
-        <button type="submit" class="chrome-btn">SIMPAN TRANSAKSI</button>
+        <div style="margin-bottom:12px;">
+          <label class="field-label">STRATEGY / SETUP</label>
+          <button type="button" class="selector-btn" style="padding:11px 12px;" onclick="openStrategySelectorModal()">
+            <span id="selectedStrategyTitle" style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Select Strategy</span>
+            <span style="font-size:11px;color:var(--text-secondary);flex-shrink:0;">▼</span>
+          </button>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label class="field-label">TRADING NOTES</label>
+          <textarea id="tradeNotes" rows="3" class="chrome-input" style="font-family:var(--font-sans);resize:vertical;"></textarea>
+        </div>
+
+        <button type="submit" class="chrome-btn">SAVE TRADE</button>
       </form>
     </div>
   </div>
@@ -1503,12 +1654,12 @@
         <button class="icon-btn" onclick="closeModal('modalPairSelector')">✕</button>
       </div>
 
-      <input id="pairSearchInput" type="text" class="chrome-input" placeholder="Cari pair (XAUUSD, NAS100, BTCUSD...)" style="margin-bottom:10px;" oninput="renderPairCatalog()" />
+      <input id="pairSearchInput" type="text" class="chrome-input" placeholder="Search pair (XAUUSD, NAS100, BTCUSD...)" style="margin-bottom:10px;" oninput="renderPairCatalog()" />
 
       <div class="pill-group" id="pairCategoryPills" style="margin-bottom:12px;">
-        <button type="button" class="pill-btn active" onclick="setPairCategory('ALL', this)">Semua</button>
+        <button type="button" class="pill-btn active" onclick="setPairCategory('ALL', this)">All</button>
         <button type="button" class="pill-btn" onclick="setPairCategory('Forex', this)">Forex</button>
-        <button type="button" class="pill-btn" onclick="setPairCategory('Komoditas', this)">Komoditas</button>
+        <button type="button" class="pill-btn" onclick="setPairCategory('Komoditas', this)">Commodities</button>
         <button type="button" class="pill-btn" onclick="setPairCategory('Energy', this)">Energy</button>
         <button type="button" class="pill-btn" onclick="setPairCategory('Indices', this)">Indices</button>
         <button type="button" class="pill-btn" onclick="setPairCategory('Crypto', this)">Crypto</button>
@@ -1518,10 +1669,72 @@
       <div id="pairCatalogList" style="max-height:280px;overflow-y:auto;padding-right:2px;margin-bottom:12px;"></div>
 
       <div style="padding-top:10px;border-top:1px solid rgba(148,163,184,0.16);">
-        <label class="field-label">PAIR KUSTOM LAINNYA</label>
+        <label class="field-label">CUSTOM PAIR</label>
         <div style="display:flex;gap:8px;">
-          <input id="customPairInput" type="text" class="chrome-input" placeholder="Contoh: AUDCAD / NVDA" style="text-transform:uppercase;" />
-          <button type="button" class="secondary-btn" onclick="applyCustomPair()">PILIH</button>
+          <input id="customPairInput" type="text" class="chrome-input" placeholder="e.g. AUDCAD / NVDA" style="text-transform:uppercase;" />
+          <button type="button" class="secondary-btn" onclick="applyCustomPair()">SELECT</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Select Trading Session Modal -->
+  <div id="modalSessionSelector" class="modal-backdrop">
+    <div class="glossy-card modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div>
+          <div class="section-eyebrow" style="margin-bottom:2px;">TRADING SESSION</div>
+          <h2 style="font-size:18px;font-weight:700;">Select Trading Session</h2>
+        </div>
+        <button class="icon-btn" onclick="closeModal('modalSessionSelector')">✕</button>
+      </div>
+      <div id="sessionCatalogList" style="max-height:320px;overflow-y:auto;padding-right:2px;"></div>
+    </div>
+  </div>
+
+  <!-- Select Strategy / Setup Modal -->
+  <div id="modalStrategySelector" class="modal-backdrop">
+    <div class="glossy-card modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div>
+          <div class="section-eyebrow" style="margin-bottom:2px;">SETUP CATALOG</div>
+          <h2 style="font-size:18px;font-weight:700;">Select Strategy / Setup</h2>
+        </div>
+        <button class="icon-btn" onclick="closeModal('modalStrategySelector')">✕</button>
+      </div>
+
+      <input id="strategySearchInput" type="text" class="chrome-input" placeholder="Search strategy (Breakout, SMC, Pullback...)" style="margin-bottom:12px;" oninput="renderStrategyCatalog()" />
+
+      <div id="strategyCatalogList" style="max-height:260px;overflow-y:auto;padding-right:2px;margin-bottom:12px;"></div>
+
+      <div style="padding-top:10px;border-top:1px solid rgba(148,163,184,0.16);">
+        <label class="field-label">CUSTOM STRATEGY</label>
+        <div style="display:flex;gap:8px;">
+          <input id="customStrategyInput" type="text" class="chrome-input" style="font-family:var(--font-sans);" placeholder="e.g. ICT Silver Bullet" />
+          <button type="button" class="secondary-btn" onclick="applyCustomStrategy()">SELECT</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Select Psychology / Emotion Modal -->
+  <div id="modalEmotionSelector" class="modal-backdrop">
+    <div class="glossy-card modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div>
+          <div class="section-eyebrow" style="margin-bottom:2px;">PSYCHOLOGY AUDIT</div>
+          <h2 style="font-size:18px;font-weight:700;">Select Psychology / Emotion</h2>
+        </div>
+        <button class="icon-btn" onclick="closeModal('modalEmotionSelector')">✕</button>
+      </div>
+
+      <div id="emotionCatalogList" style="max-height:280px;overflow-y:auto;padding-right:2px;margin-bottom:12px;"></div>
+
+      <div style="padding-top:10px;border-top:1px solid rgba(148,163,184,0.16);">
+        <label class="field-label">CUSTOM EMOTION</label>
+        <div style="display:flex;gap:8px;">
+          <input id="customEmotionInput" type="text" class="chrome-input" style="font-family:var(--font-sans);" placeholder="e.g. Patient / Rushed" />
+          <button type="button" class="secondary-btn" onclick="applyCustomEmotion()">SELECT</button>
         </div>
       </div>
     </div>
@@ -1533,7 +1746,7 @@
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
         <div>
           <div class="section-eyebrow" style="margin-bottom:2px;">FILTER JOURNAL</div>
-          <h2 style="font-size:18px;font-weight:700;">Pilih Pair</h2>
+          <h2 style="font-size:18px;font-weight:700;">Select Pair</h2>
         </div>
         <button class="icon-btn" onclick="closeModal('modalJournalPair')">✕</button>
       </div>
@@ -1547,7 +1760,7 @@
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
         <div>
           <div class="section-eyebrow" style="margin-bottom:2px;">FILTER JOURNAL</div>
-          <h2 style="font-size:18px;font-weight:700;">Pilih Direction</h2>
+          <h2 style="font-size:18px;font-weight:700;">Select Direction</h2>
         </div>
         <button class="icon-btn" onclick="closeModal('modalJournalDir')">✕</button>
       </div>
@@ -1561,16 +1774,16 @@
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
         <div>
           <div class="section-eyebrow" style="margin-bottom:2px;">FILTER JOURNAL</div>
-          <h2 style="font-size:18px;font-weight:700;">Pilih Tanggal</h2>
+          <h2 style="font-size:18px;font-weight:700;">Select Date</h2>
         </div>
         <button class="icon-btn" onclick="closeModal('modalJournalDate')">✕</button>
       </div>
       <div id="jrnDateOptionsList" style="max-height:280px;overflow-y:auto;padding-right:2px;margin-bottom:12px;"></div>
       <div style="padding-top:10px;border-top:1px solid rgba(148,163,184,0.16);">
-        <label class="field-label">PILIH TANGGAL KALENDER SPESIFIK</label>
+        <label class="field-label">SELECT SPECIFIC CALENDAR DATE</label>
         <div style="display:flex;gap:8px;">
           <input id="jrnCustomDateInput" type="date" class="chrome-input" />
-          <button type="button" class="secondary-btn" onclick="applyCustomJournalDate()">TERAPKAN</button>
+          <button type="button" class="secondary-btn" onclick="applyCustomJournalDate()">APPLY</button>
         </div>
       </div>
     </div>
@@ -1582,11 +1795,11 @@
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
         <div>
           <div class="section-eyebrow" style="margin-bottom:2px;">QUANTITATIVE METRICS</div>
-          <h2 style="font-size:18px;font-weight:700;">Periode Analisis</h2>
+          <h2 style="font-size:18px;font-weight:700;">Analysis Period</h2>
         </div>
         <button class="icon-btn" onclick="closeModal('modalAnalyticsPeriod')">✕</button>
       </div>
-      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;">Pilih rentang waktu evaluasi untuk memperbarui rasio Profit/Loss, kurva ekuitas, dan statistik performa.</p>
+      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;">Select an evaluation timeframe to update the Profit/Loss ratio, equity curve, and performance statistics.</p>
       <div id="anPeriodOptionsList"></div>
     </div>
   </div>
@@ -1609,6 +1822,7 @@
         <div class="stat-label" style="margin-bottom:6px;">REALIZED PROFIT / LOSS</div>
         <div id="detPnl" class="mono c-profit" style="font-size:28px;font-weight:800;margin-bottom:4px;">+$186.50</div>
         <div id="detDate" style="font-size:11.5px;color:var(--text-secondary);">06 Desember 2026 • 14:30</div>
+        <div id="detMetaTags" class="tag-row" style="justify-content:center;margin-top:10px;"></div>
       </div>
 
       <div class="grid-3" style="margin-bottom:12px;">
@@ -1644,8 +1858,8 @@
       </div>
 
       <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:10px;">
-        <button id="detEditBtn" class="chrome-btn" style="padding:11px;">EDIT TRANSAKSI</button>
-        <button id="detDeleteBtn" class="danger-btn">HAPUS</button>
+        <button id="detEditBtn" class="chrome-btn" style="padding:11px;">EDIT TRADE</button>
+        <button id="detDeleteBtn" class="danger-btn">DELETE</button>
       </div>
     </div>
   </div>
@@ -1661,18 +1875,18 @@
         <button class="icon-btn" onclick="closeModal('modalPersonalInfo')">✕</button>
       </div>
       <div style="margin-bottom:12px;">
-        <label class="field-label">NAMA TRADER</label>
+        <label class="field-label">TRADER NAME</label>
         <input id="inpTraderName" type="text" class="chrome-input" style="font-family:var(--font-sans);" placeholder="Trader Account" />
       </div>
       <div style="margin-bottom:12px;">
-        <label class="field-label">KETERANGAN / HANDLE AKUN</label>
+        <label class="field-label">ACCOUNT SUBTITLE / HANDLE</label>
         <input id="inpTraderHandle" type="text" class="chrome-input" style="font-family:var(--font-sans);" placeholder="Private CAPITALFX Member" />
       </div>
       <div style="margin-bottom:16px;">
-        <label class="field-label">INITIAL BALANCE (MODAL AWAL)</label>
+        <label class="field-label">INITIAL BALANCE</label>
         <input id="inpInitialBal" type="number" step="0.01" class="chrome-input" placeholder="10000" />
       </div>
-      <button class="chrome-btn" onclick="savePersonalInfo()">SIMPAN PROFIL</button>
+      <button class="chrome-btn" onclick="savePersonalInfo()">SAVE PROFILE</button>
     </div>
   </div>
 
@@ -1685,7 +1899,7 @@
         </div>
         <button class="icon-btn" onclick="closeModal('modalCurrency')">✕</button>
       </div>
-      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;">Pilih mata uang utama yang ditampilkan di seluruh Dashboard, Journal, dan Analytics.</p>
+      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;">Select the primary currency displayed across Dashboard, Journal, and Analytics.</p>
       <div id="currencyOptionsList"></div>
     </div>
   </div>
@@ -1699,14 +1913,14 @@
         </div>
         <button class="icon-btn" onclick="closeModal('modalAppSecurity')">✕</button>
       </div>
-      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;">Atur PIN brankas untuk mengunci jurnal saat aplikasi dibuka. Kosongkan jika ingin menonaktifkan kunci PIN.</p>
+      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;">Set a vault PIN to lock your journal on startup. Leave blank to disable PIN lock.</p>
       <div style="margin-bottom:14px;">
-        <label class="field-label">PIN KEAMANAN (4–8 ANGKA)</label>
-        <input id="inpSecurityPin" type="password" inputmode="numeric" maxlength="8" class="chrome-input" placeholder="Contoh: 1234" />
+        <label class="field-label">SECURITY PIN (4–8 DIGITS)</label>
+        <input id="inpSecurityPin" type="password" inputmode="numeric" maxlength="8" class="chrome-input" placeholder="e.g. 1234" />
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-        <button class="chrome-btn" onclick="saveSecurityPin()">SIMPAN PIN</button>
-        <button class="secondary-btn" onclick="closeModal('modalAppSecurity'); lockVaultNow();">KUNCI SEKARANG</button>
+        <button class="chrome-btn" onclick="saveSecurityPin()">SAVE PIN</button>
+        <button class="secondary-btn" onclick="closeModal('modalAppSecurity'); lockVaultNow();">LOCK NOW</button>
       </div>
     </div>
   </div>
@@ -1722,16 +1936,16 @@
       </div>
       <div class="option-card" onclick="togglePrivacyMode()">
         <div>
-          <div style="font-weight:700;font-size:13.5px;">Privacy Mode (Sembunyikan Saldo)</div>
-          <div style="font-size:11.5px;color:var(--text-secondary);">Samarkan nominal balance & profit di layar</div>
+          <div style="font-weight:700;font-size:13.5px;">Privacy Mode (Hide Balance)</div>
+          <div style="font-size:11.5px;color:var(--text-secondary);">Mask balance & profit figures on screen</div>
         </div>
         <span id="privacyStatusBadge" class="badge-choose">OFF</span>
       </div>
       <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(148,163,184,0.15);">
-        <div class="stat-label" style="margin-bottom:8px;">ZONA RESET DATA</div>
+        <div class="stat-label" style="margin-bottom:8px;">DATA RESET ZONE</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <button class="secondary-btn" onclick="loadSampleData()">MUAT DATA CONTOH</button>
-          <button class="danger-btn" onclick="clearAllTrades()">HAPUS SEMUA TRADE</button>
+          <button class="secondary-btn" onclick="loadSampleData()">LOAD SAMPLE DATA</button>
+          <button class="danger-btn" onclick="clearAllTrades()">CLEAR ALL TRADES</button>
         </div>
       </div>
     </div>
@@ -1746,9 +1960,9 @@
         </div>
         <button class="icon-btn" onclick="closeModal('modalBackupRestore')">✕</button>
       </div>
-      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;">Seluruh data disimpan secara lokal di perangkat Anda (GitHub Pages Static Vault). Unduh cadangan JSON secara berkala.</p>
-      <button class="chrome-btn" style="margin-bottom:12px;" onclick="exportJsonBackup()">UNDUH BACKUP (.JSON)</button>
-      <label class="field-label">PULIHKAN DARI FILE BACKUP (.JSON)</label>
+      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;">All data is synced to your private Firebase Cloud and cached locally for offline use. Download a JSON backup periodically.</p>
+      <button class="chrome-btn" style="margin-bottom:12px;" onclick="exportJsonBackup()">DOWNLOAD BACKUP (.JSON)</button>
+      <label class="field-label">RESTORE FROM BACKUP FILE (.JSON)</label>
       <input type="file" accept=".json" class="chrome-input" onchange="importJsonBackup(event)" />
     </div>
   </div>
@@ -1762,9 +1976,9 @@
         </div>
         <button class="icon-btn" onclick="closeModal('modalExportHistory')">✕</button>
       </div>
-      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;">Ekspor seluruh catatan transaksi untuk audit spreadsheet atau laporan cetak PDF.</p>
-      <button class="chrome-btn" style="margin-bottom:10px;" onclick="exportCsvHistory()">EKSPOR SPREADSHEET (.CSV)</button>
-      <button class="secondary-btn" style="width:100%;padding:12px;" onclick="closeModal('modalExportHistory'); window.print();">CETAK / SIMPAN PDF</button>
+      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;">Export all trade records for spreadsheet auditing or printable PDF reports.</p>
+      <button class="chrome-btn" style="margin-bottom:10px;" onclick="exportCsvHistory()">EXPORT SPREADSHEET (.CSV)</button>
+      <button class="secondary-btn" style="width:100%;padding:12px;" onclick="closeModal('modalExportHistory'); window.print();">PRINT / SAVE PDF</button>
     </div>
   </div>
 
@@ -1790,12 +2004,12 @@
         <span class="chrome-brand" style="font-size:16px;">CFX</span>
       </div>
       <div class="chrome-brand" style="font-size:21px;margin-bottom:4px;">CAPITALFX</div>
-      <div style="font-size:11.5px;color:var(--cool-blue);margin-bottom:14px;">Version 2.5 • Luxury Chrome Edition</div>
+      <div style="font-size:11.5px;color:var(--cool-blue);margin-bottom:14px;">Version 2.6 • Luxury Chrome Edition</div>
       <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.6;margin-bottom:16px;">
-        Private Trading Journal berbasis Local Vault yang dirancang khusus untuk peluncuran mandiri di GitHub Pages tanpa server pihak ketiga.
+        Private Trading Journal powered by Firebase Cloud Sync & Offline PWA, built for GitHub Pages.
       </p>
       <div class="glossy-card" style="padding:12px;font-size:11.5px;color:var(--text-secondary);">
-        100% Client-Side Storage • Deep Black & Metallic Chrome UI
+        Firebase Realtime Sync • Offline PWA • Deep Black & Metallic Chrome UI
       </div>
     </div>
   </div>
@@ -1823,13 +2037,40 @@
     ];
 
     const ANALYTICS_PERIODS = [
-      { code: '7D', label: '7 Days', desc: 'Performa 7 hari terakhir' },
-      { code: '30D', label: '30 Days', desc: 'Performa 30 hari terakhir' },
-      { code: '3M', label: '3 Months', desc: 'Performa 3 bulan terakhir' },
-      { code: '6M', label: '6 Months', desc: 'Performa 6 bulan terakhir' },
-      { code: '1Y', label: '1 Year', desc: 'Performa 1 tahun terakhir' },
-      { code: 'ALL', label: 'All Time', desc: 'Seluruh riwayat transaksi jurnal' },
-      { code: 'CUSTOM', label: 'Custom Date', desc: 'Rentang tanggal awal hingga akhir pilihan sendiri' }
+      { code: '7D', label: '7 Days', desc: 'Last 7 days performance' },
+      { code: '30D', label: '30 Days', desc: 'Last 30 days performance' },
+      { code: '3M', label: '3 Months', desc: 'Last 3 months performance' },
+      { code: '6M', label: '6 Months', desc: 'Last 6 months performance' },
+      { code: '1Y', label: '1 Year', desc: 'Last 1 year performance' },
+      { code: 'ALL', label: 'All Time', desc: 'Complete journal trade history' },
+      { code: 'CUSTOM', label: 'Custom Date', desc: 'Custom start and end date range' }
+    ];
+
+    const POSITIVE_EMOTIONS = ['Disciplined', 'Calm'];
+
+    const SESSION_CATALOG = [
+      { code: 'Asia', desc: 'Tokyo / Asian Session • 06:00 – 15:00 WIB' },
+      { code: 'London', desc: 'European / London Session • 14:00 – 23:00 WIB' },
+      { code: 'New York', desc: 'US / New York Session • 19:00 – 04:00 WIB' },
+      { code: 'Sydney', desc: 'Pacific / Sydney Session • 05:00 – 14:00 WIB' }
+    ];
+
+    const STRATEGY_CATALOG = [
+      { name: 'Breakout', cat: 'Price Action', desc: 'Break of support, resistance, or structure' },
+      { name: 'Pullback', cat: 'Price Action', desc: 'Retracement to key level or EMA' },
+      { name: 'SMC / Liquidity', cat: 'Institutional', desc: 'Smart Money Concepts, Sweep & Order Block' },
+      { name: 'Supply & Demand', cat: 'Zone', desc: 'Imbalance zone or base entry' },
+      { name: 'Trend Following', cat: 'Trend', desc: 'Following multi-timeframe primary trend' },
+      { name: 'Scalping', cat: 'Intraday', desc: 'Fast execution on M1–M15 timeframes' }
+    ];
+
+    const EMOTION_CATALOG = [
+      { name: 'Disciplined', tag: 'Positive', desc: 'Executed strictly per trading plan' },
+      { name: 'Calm', tag: 'Positive', desc: 'Focused and patient for confirmation' },
+      { name: 'FOMO', tag: 'Caution', desc: 'Fear of missing out on market move' },
+      { name: 'Greedy', tag: 'Caution', desc: 'Over-sizing or holding TP too far' },
+      { name: 'Hesitant', tag: 'Caution', desc: 'Late entry or closing too early' },
+      { name: 'Revenge', tag: 'Caution', desc: 'Revenge trading after a loss' }
     ];
 
     const PAIR_CATALOG = [
@@ -1842,8 +2083,8 @@
       { symbol: 'AUDUSD', name: 'Australian Dollar vs US Dollar', cat: 'Forex' },
       { symbol: 'USDCAD', name: 'US Dollar vs Canadian Dollar', cat: 'Forex' },
       { symbol: 'USDCHF', name: 'US Dollar vs Swiss Franc', cat: 'Forex' },
-      { symbol: 'XAUUSD', name: 'Gold vs US Dollar', cat: 'Komoditas' },
-      { symbol: 'XAGUSD', name: 'Silver vs US Dollar', cat: 'Komoditas' },
+      { symbol: 'XAUUSD', name: 'Gold vs US Dollar', cat: 'Commodities' },
+      { symbol: 'XAGUSD', name: 'Silver vs US Dollar', cat: 'Commodities' },
       { symbol: 'USOIL', name: 'WTI Crude Oil', cat: 'Energy' },
       { symbol: 'UKOIL', name: 'Brent Crude Oil', cat: 'Energy' },
       { symbol: 'XNGUSD', name: 'Natural Gas vs US Dollar', cat: 'Energy' },
@@ -1873,7 +2114,10 @@
         exit: 2350.50,
         pnl: 224.80,
         dateTime: '2026-11-18T14:20',
-        notes: 'Breakout struktur H1 sesi London dengan konfirmasi rejection demand.'
+        session: 'London',
+        strategy: 'Breakout',
+        emotion: 'Disciplined',
+        notes: 'H1 structure breakout during London session with demand rejection confirmation.'
       },
       {
         id: 'cfx-2',
@@ -1886,7 +2130,10 @@
         exit: 19790.00,
         pnl: -100.00,
         dateTime: '2026-11-26T21:15',
-        notes: 'Terkena stop loss saat rilis berita US Open.'
+        session: 'New York',
+        strategy: 'Breakout',
+        emotion: 'FOMO',
+        notes: 'Hit stop loss during US Open news release.'
       },
       {
         id: 'cfx-3',
@@ -1899,7 +2146,10 @@
         exit: 1.0822,
         pnl: 215.00,
         dateTime: '2026-12-04T19:45',
-        notes: 'Supply zone H4 valid, entry setelah bearish engulfing M15.'
+        session: 'New York',
+        strategy: 'Supply & Demand',
+        emotion: 'Calm',
+        notes: 'Valid H4 supply zone, entered after M15 bearish engulfing.'
       },
       {
         id: 'cfx-4',
@@ -1912,7 +2162,10 @@
         exit: 2375.00,
         pnl: 186.50,
         dateTime: '2026-12-06T15:10',
-        notes: 'Continuation trend bullish sesi New York, TP tercapai bersih.'
+        session: 'London',
+        strategy: 'Trend Following',
+        emotion: 'Disciplined',
+        notes: 'London–NY bullish trend continuation, clean TP hit.'
       }
     ];
 
@@ -1932,8 +2185,8 @@
     let anCurrentPoints = [];
     let activePairCategory = 'ALL';
 
-    const MONTHS_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-    const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const MONTHS_ID = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
     function initAppBrandingIcons() {
       try {
@@ -1944,11 +2197,9 @@
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
-        // Latar obsidian gelap luar
         ctx.fillStyle = '#030305';
         ctx.fillRect(0, 0, size, size);
 
-        // Kotak membulat obsidian chrome
         const pad = 20;
         const boxSize = size - pad * 2;
         const radius = 112;
@@ -1981,7 +2232,6 @@
         ctx.stroke();
         ctx.restore();
 
-        // Teks CFX bergradien chrome silver
         const textGrad = ctx.createLinearGradient(0, 175, 0, 330);
         textGrad.addColorStop(0, '#ffffff');
         textGrad.addColorStop(0.32, '#e2e8f0');
@@ -1998,24 +2248,217 @@
         const pngDataUrl = canvas.toDataURL('image/png');
         const appleLink = document.getElementById('appleTouchIcon');
         if (appleLink) appleLink.href = pngDataUrl;
-
-        const manifestObj = {
-          name: 'CAPITALFX — Private Trading Journal',
-          short_name: 'CAPITALFX',
-          description: 'Private Trading Journal & Quantitative Analytics Vault',
-          start_url: './',
-          display: 'standalone',
-          background_color: '#030305',
-          theme_color: '#030305',
-          icons: [
-            { src: pngDataUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-            { src: pngDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-          ]
-        };
-        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-        const manifestLink = document.getElementById('webManifestLink');
-        if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
       } catch (e) {}
+    }
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyC87azNjn1XYJYZ-Wengc40eqqZMPcDUW8",
+      authDomain: "capitalfx-11.firebaseapp.com",
+      databaseURL: "https://capitalfx-11-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "capitalfx-11",
+      storageBucket: "capitalfx-11.firebasestorage.app",
+      messagingSenderId: "709733147073",
+      appId: "1:709733147073:web:ab5ad985bde3b0f35a8f40"
+    };
+
+    let firebaseDb = null;
+    let firebaseAuth = null;
+    let currentUser = null;
+    let userVaultRef = null;
+    let isApplyingCloudUpdate = false;
+
+    function setCloudStatus(label, color) {
+      const textEl = document.getElementById('cloudStatusText');
+      const dotEl = document.getElementById('cloudStatusDot');
+      if (textEl) textEl.textContent = label;
+      if (dotEl) {
+        dotEl.style.background = color;
+        dotEl.style.boxShadow = `0 0 8px ${color}`;
+      }
+    }
+
+    function showAuthError(msg) {
+      const el = document.getElementById('authErrorText');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = msg ? 'block' : 'none';
+    }
+
+    function mapAuthError(err) {
+      const code = err && err.code ? err.code : '';
+      if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+        return 'Incorrect email or password.';
+      }
+      if (code === 'auth/email-already-in-use') return 'Email is already registered. Please tap SIGN IN.';
+      if (code === 'auth/weak-password') return 'Password must be at least 6 characters.';
+      if (code === 'auth/invalid-email') return 'Invalid email format.';
+      if (code === 'auth/unauthorized-domain') return 'Domain not authorized in Firebase Auth > Settings > Authorized domains.';
+      if (code === 'auth/operation-not-allowed') return 'Enable this sign-in method in Firebase Console > Authentication.';
+      return (err && err.message) ? err.message : 'Failed to sign in to Firebase.';
+    }
+
+    function signInWithGoogle() {
+      if (!firebaseAuth) return;
+      showAuthError('');
+      const provider = new firebase.auth.GoogleAuthProvider();
+      firebaseAuth.signInWithPopup(provider).catch((err) => {
+        if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+          firebaseAuth.signInWithRedirect(provider).catch(e => showAuthError(mapAuthError(e)));
+        } else {
+          showAuthError(mapAuthError(err));
+        }
+      });
+    }
+
+    function handleEmailAuth(e) {
+      e.preventDefault();
+      if (!firebaseAuth) return;
+      showAuthError('');
+      const email = document.getElementById('authEmailInput').value.trim();
+      const pass = document.getElementById('authPasswordInput').value;
+      firebaseAuth.signInWithEmailAndPassword(email, pass).catch((err) => {
+        showAuthError(mapAuthError(err));
+      });
+    }
+
+    function registerWithEmail() {
+      if (!firebaseAuth) return;
+      showAuthError('');
+      const email = document.getElementById('authEmailInput').value.trim();
+      const pass = document.getElementById('authPasswordInput').value;
+      if (!email || pass.length < 6) {
+        showAuthError('Enter a valid email and a password of at least 6 characters.');
+        return;
+      }
+      firebaseAuth.createUserWithEmailAndPassword(email, pass).catch((err) => {
+        showAuthError(mapAuthError(err));
+      });
+    }
+
+    function signOutFirebase() {
+      if (!firebaseAuth) return;
+      if (userVaultRef) {
+        userVaultRef.off();
+        userVaultRef = null;
+      }
+      firebaseAuth.signOut().then(() => {
+        showToast('Signed out');
+      });
+    }
+
+    function normalizeTradesFromCloud(raw) {
+      if (!raw) return [];
+      const arr = Array.isArray(raw) ? raw : Object.values(raw);
+      return arr.filter(item => item && item.id);
+    }
+
+    function syncToCloud() {
+      if (!userVaultRef || !currentUser || isApplyingCloudUpdate) return;
+      userVaultRef.set({
+        trades,
+        settings,
+        email: currentUser.email || '',
+        updatedAt: Date.now()
+      }).then(() => {
+        setCloudStatus('CLOUD SYNC', '#10b981');
+      }).catch((err) => {
+        console.warn('Firebase write error:', err);
+        setCloudStatus('LOCAL ONLY', '#f59e0b');
+        if (err && err.code === 'PERMISSION_DENIED') {
+          showToast('Firebase permission denied — check RTDB Rules');
+        }
+      });
+    }
+
+    function attachUserDatabase(user) {
+      if (userVaultRef) userVaultRef.off();
+      userVaultRef = firebaseDb.ref(`users/${user.uid}/capitalfx_vault`);
+
+      userVaultRef.on('value', (snapshot) => {
+        const data = snapshot.val();
+        if (!data) {
+          syncToCloud();
+          return;
+        }
+
+        isApplyingCloudUpdate = true;
+        try {
+          if (data.settings) {
+            settings = { ...DEFAULT_SETTINGS, ...data.settings };
+            localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(settings));
+            applyTheme();
+          }
+          if ('trades' in data) {
+            trades = normalizeTradesFromCloud(data.trades);
+            localStorage.setItem(STORAGE_TRADES, JSON.stringify(trades));
+          }
+          refreshAllViews();
+        } finally {
+          isApplyingCloudUpdate = false;
+        }
+      }, (err) => {
+        console.warn('Firebase read error:', err);
+        setCloudStatus('LOCAL ONLY', '#f59e0b');
+        if (err && err.code === 'PERMISSION_DENIED') {
+          showToast('Firebase permission denied — check RTDB Rules');
+        }
+      });
+    }
+
+    function initFirebaseSync() {
+      if (typeof firebase === 'undefined' || !firebase.initializeApp) {
+        setCloudStatus('LOCAL VAULT', '#94a3b8');
+        return;
+      }
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        firebaseAuth = firebase.auth();
+        firebaseDb = firebase.database();
+
+        firebaseAuth.getRedirectResult().catch((err) => {
+          if (err && err.code) showAuthError(mapAuthError(err));
+        });
+
+        firebaseDb.ref('.info/connected').on('value', (snap) => {
+          if (!currentUser) return;
+          if (snap.val() === true) {
+            setCloudStatus('CLOUD SYNC', '#10b981');
+          } else {
+            setCloudStatus('OFFLINE CACHE', '#f59e0b');
+          }
+        });
+
+        firebaseAuth.onAuthStateChanged((user) => {
+          currentUser = user;
+          const authGate = document.getElementById('authGate');
+          const emailLabel = document.getElementById('setCloudEmailLabel');
+
+          if (user) {
+            if (authGate) authGate.classList.remove('locked');
+            if (emailLabel) emailLabel.textContent = user.email || 'Google Account Connected';
+            if (settings.traderName === 'Trader Account' && user.displayName) {
+              settings.traderName = user.displayName;
+              saveSettings();
+            }
+            setCloudStatus('CLOUD SYNC', '#10b981');
+            attachUserDatabase(user);
+            refreshAllViews();
+          } else {
+            if (userVaultRef) {
+              userVaultRef.off();
+              userVaultRef = null;
+            }
+            if (authGate) authGate.classList.add('locked');
+            if (emailLabel) emailLabel.textContent = 'Not connected';
+            setCloudStatus('LOCKED', '#94a3b8');
+          }
+        });
+      } catch (e) {
+        console.warn('Firebase init failed:', e);
+        setCloudStatus('LOCAL VAULT', '#94a3b8');
+      }
     }
 
     function initApp() {
@@ -2031,7 +2474,7 @@
           trades = savedTrades;
         } else {
           trades = [...SAMPLE_TRADES];
-          saveTrades();
+          localStorage.setItem(STORAGE_TRADES, JSON.stringify(trades));
         }
       } catch (e) {
         trades = [...SAMPLE_TRADES];
@@ -2042,14 +2485,17 @@
         document.getElementById('vaultGate').classList.add('locked');
       }
       refreshAllViews();
+      initFirebaseSync();
     }
 
     function saveTrades() {
       localStorage.setItem(STORAGE_TRADES, JSON.stringify(trades));
+      syncToCloud();
     }
 
     function saveSettings() {
       localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(settings));
+      syncToCloud();
     }
 
     function showToast(msg) {
@@ -2057,6 +2503,14 @@
       el.textContent = msg;
       el.classList.add('show');
       setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function getCurrSymbol() {
@@ -2110,6 +2564,27 @@
       return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     }
 
+    function detectSessionFromDate(dtStr) {
+      const d = dtStr ? new Date(dtStr) : new Date();
+      const h = isNaN(d.getTime()) ? new Date().getHours() : d.getHours();
+      // Estimasi sesi berdasarkan jam lokal WIB (UTC+7)
+      if (h >= 5 && h < 8) return 'Sydney';
+      if (h >= 8 && h < 14) return 'Asia';
+      if (h >= 14 && h < 19) return 'London';
+      return 'New York';
+    }
+
+    function buildTradeTagsHtml(t) {
+      const chips = [];
+      if (t.session) chips.push(`<span class="tag-chip session">${escapeHtml(t.session)}</span>`);
+      if (t.strategy) chips.push(`<span class="tag-chip strategy">${escapeHtml(t.strategy)}</span>`);
+      if (t.emotion) {
+        const cls = POSITIVE_EMOTIONS.includes(t.emotion) ? 'emotion-good' : 'emotion-warn';
+        chips.push(`<span class="tag-chip ${cls}">${escapeHtml(t.emotion)}</span>`);
+      }
+      return chips.join('');
+    }
+
     function getSortedTrades(list = trades) {
       return [...list].sort((a, b) => new Date(a.dateTime) - new Date(b.dateTime));
     }
@@ -2152,13 +2627,13 @@
         document.getElementById('vaultGate').classList.remove('locked');
         document.getElementById('vaultPinInput').value = '';
       } else {
-        showToast('PIN salah');
+        showToast('Incorrect PIN');
       }
     }
 
     function lockVaultNow() {
       if (!settings.pin) {
-        showToast('Atur PIN di Setting > App Security');
+        showToast('Set a PIN in Settings > App Security');
         return;
       }
       document.getElementById('vaultGate').classList.add('locked');
@@ -2173,7 +2648,7 @@
         badge.className = settings.privacyMode ? 'badge-selected' : 'badge-choose';
       }
       refreshAllViews();
-      showToast(settings.privacyMode ? 'Saldo disembunyikan' : 'Saldo ditampilkan');
+      showToast(settings.privacyMode ? 'Balance hidden' : 'Balance shown');
     }
 
     function computeStats(list, baseBalance) {
@@ -2224,7 +2699,7 @@
         pair: 'INITIAL',
         side: 'START',
         dateShort: 'Start',
-        dateFull: 'Modal Awal Akun',
+        dateFull: 'Initial Account Balance',
         trade: null
       }];
 
@@ -2406,7 +2881,7 @@
       const recentList = document.getElementById('dashRecentList');
       const latest = [...stats.sorted].reverse().slice(0, 4);
       if (latest.length === 0) {
-        recentList.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-secondary);font-size:12.5px;">Belum ada transaksi. Tekan tombol <strong>+</strong> di bawah untuk mencatat.</div>`;
+        recentList.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-secondary);font-size:12.5px;">No trades yet. Tap the <strong>+</strong> button below to log one.</div>`;
         return;
       }
 
@@ -2417,7 +2892,7 @@
             <div class="trade-card-top" style="margin-bottom:0;">
               <div>
                 <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
-                  <span class="mono" style="font-weight:800;font-size:14.5px;">${t.pair}</span>
+                  <span class="mono" style="font-weight:800;font-size:14.5px;">${escapeHtml(t.pair)}</span>
                   <span class="${t.side === 'BUY' ? 'badge-side-buy' : 'badge-side-sell'}">${t.side}</span>
                 </div>
                 <div style="font-size:11px;color:var(--text-secondary);">${fmtDateIndo(t.dateTime)} • ${Number(t.lot).toFixed(2)} Lot</div>
@@ -2454,10 +2929,10 @@
       let html = `
         <div class="option-card ${allSelected ? 'selected' : ''}" onclick="selectJournalDate('ALL')">
           <div>
-            <div class="mono" style="font-weight:700;font-size:14px;">Semua Tanggal</div>
-            <div style="font-size:11px;color:var(--text-secondary);">Tampilkan seluruh tanggal transaksi</div>
+            <div class="mono" style="font-weight:700;font-size:14px;">All Dates</div>
+            <div style="font-size:11px;color:var(--text-secondary);">Show all trade dates</div>
           </div>
-          <span class="${allSelected ? 'badge-selected' : 'badge-choose'}">${allSelected ? 'DIPILIH' : 'PILIH'}</span>
+          <span class="${allSelected ? 'badge-selected' : 'badge-choose'}">${allSelected ? 'SELECTED' : 'SELECT'}</span>
         </div>
       `;
 
@@ -2469,9 +2944,9 @@
           <div class="option-card ${selected ? 'selected' : ''}" onclick="selectJournalDate('${dKey}')">
             <div>
               <div class="mono" style="font-weight:700;font-size:14px;">${label}</div>
-              <div style="font-size:11px;color:var(--text-secondary);">${count} transaksi tercatat</div>
+              <div style="font-size:11px;color:var(--text-secondary);">${count} trades recorded</div>
             </div>
-            <span class="${selected ? 'badge-selected' : 'badge-choose'}">${selected ? 'DIPILIH' : 'PILIH'}</span>
+            <span class="${selected ? 'badge-selected' : 'badge-choose'}">${selected ? 'SELECTED' : 'SELECT'}</span>
           </div>
         `;
       }).join('');
@@ -2484,7 +2959,7 @@
     function selectJournalDate(dateStr) {
       jrnDateFilter = dateStr || 'ALL';
       document.getElementById('jrnDateLabel').textContent = jrnDateFilter === 'ALL'
-        ? 'Semua'
+        ? 'All'
         : fmtDateShort(`${jrnDateFilter}T00:00`);
       closeModal('modalJournalDate');
       renderJournal();
@@ -2504,14 +2979,14 @@
       const container = document.getElementById('jrnPairOptionsList');
       container.innerHTML = uniquePairs.map(pair => {
         const selected = jrnPairFilter === pair;
-        const label = pair === 'ALL' ? 'Semua Pair' : pair;
+        const label = pair === 'ALL' ? 'All Pairs' : pair;
         return `
-          <div class="option-card ${selected ? 'selected' : ''}" onclick="selectJournalPair('${pair}')">
+          <div class="option-card ${selected ? 'selected' : ''}" onclick="selectJournalPair('${escapeHtml(pair)}')">
             <div>
-              <div class="mono" style="font-weight:700;font-size:14px;">${label}</div>
-              <div style="font-size:11px;color:var(--text-secondary);">${pair === 'ALL' ? 'Tampilkan seluruh instrumen' : 'Filter transaksi ' + pair}</div>
+              <div class="mono" style="font-weight:700;font-size:14px;">${escapeHtml(label)}</div>
+              <div style="font-size:11px;color:var(--text-secondary);">${pair === 'ALL' ? 'Show all instruments' : 'Filter trades for ' + escapeHtml(pair)}</div>
             </div>
-            <span class="${selected ? 'badge-selected' : 'badge-choose'}">${selected ? 'DIPILIH' : 'PILIH'}</span>
+            <span class="${selected ? 'badge-selected' : 'badge-choose'}">${selected ? 'SELECTED' : 'SELECT'}</span>
           </div>
         `;
       }).join('');
@@ -2520,16 +2995,16 @@
 
     function selectJournalPair(pair) {
       jrnPairFilter = pair;
-      document.getElementById('jrnPairLabel').textContent = pair === 'ALL' ? 'Semua' : pair;
+      document.getElementById('jrnPairLabel').textContent = pair === 'ALL' ? 'All' : pair;
       closeModal('modalJournalPair');
       renderJournal();
     }
 
     function openJournalDirModal() {
       const dirs = [
-        { code: 'ALL', desc: 'Semua posisi BUY & SELL' },
-        { code: 'BUY', desc: 'Hanya posisi Long / Buy' },
-        { code: 'SELL', desc: 'Hanya posisi Short / Sell' }
+        { code: 'ALL', desc: 'All BUY & SELL positions' },
+        { code: 'BUY', desc: 'Long / Buy positions only' },
+        { code: 'SELL', desc: 'Short / Sell positions only' }
       ];
       const container = document.getElementById('jrnDirOptionsList');
       container.innerHTML = dirs.map(d => {
@@ -2540,7 +3015,7 @@
               <div class="mono" style="font-weight:700;font-size:14px;">${d.code}</div>
               <div style="font-size:11px;color:var(--text-secondary);">${d.desc}</div>
             </div>
-            <span class="${selected ? 'badge-selected' : 'badge-choose'}">${selected ? 'DIPILIH' : 'PILIH'}</span>
+            <span class="${selected ? 'badge-selected' : 'badge-choose'}">${selected ? 'SELECTED' : 'SELECT'}</span>
           </div>
         `;
       }).join('');
@@ -2560,8 +3035,8 @@
       jrnPairFilter = 'ALL';
       jrnDirFilter = 'ALL';
       document.getElementById('jrnSearchInput').value = '';
-      document.getElementById('jrnDateLabel').textContent = 'Semua';
-      document.getElementById('jrnPairLabel').textContent = 'Semua';
+      document.getElementById('jrnDateLabel').textContent = 'All';
+      document.getElementById('jrnPairLabel').textContent = 'All';
       document.getElementById('jrnDirLabel').textContent = 'ALL';
       setJournalOutcome('ALL');
     }
@@ -2577,7 +3052,7 @@
         if (jrnDirFilter !== 'ALL' && t.side !== jrnDirFilter) return false;
         if (jrnDateFilter !== 'ALL' && (!t.dateTime || !t.dateTime.startsWith(jrnDateFilter))) return false;
         if (query) {
-          const hay = `${t.pair} ${t.side} ${t.notes || ''}`.toLowerCase();
+          const hay = `${t.pair} ${t.side} ${t.session || ''} ${t.strategy || ''} ${t.emotion || ''} ${t.notes || ''}`.toLowerCase();
           if (!hay.includes(query)) return false;
         }
         return true;
@@ -2596,17 +3071,18 @@
 
       const listEl = document.getElementById('journalCardsList');
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="glossy-card" style="padding:26px;text-align:center;color:var(--text-secondary);font-size:13px;">Tidak ada transaksi yang sesuai filter.</div>`;
+        listEl.innerHTML = `<div class="glossy-card" style="padding:26px;text-align:center;color:var(--text-secondary);font-size:13px;">No trades match the active filters.</div>`;
         return;
       }
 
       listEl.innerHTML = filtered.map(t => {
         const p = Number(t.pnl) || 0;
+        const tagsHtml = buildTradeTagsHtml(t);
         return `
           <div class="trade-card ${p >= 0 ? 'win-accent' : 'loss-accent'}" onclick="openTradeDetail('${t.id}')">
             <div class="trade-card-top">
               <div style="display:flex;align-items:center;gap:8px;">
-                <span class="mono" style="font-size:15.5px;font-weight:800;">${t.pair}</span>
+                <span class="mono" style="font-size:15.5px;font-weight:800;">${escapeHtml(t.pair)}</span>
                 <span class="${t.side === 'BUY' ? 'badge-side-buy' : 'badge-side-sell'}">${t.side}</span>
               </div>
               <span class="mono ${p >= 0 ? 'c-profit' : 'c-loss'}" style="font-size:16px;font-weight:800;">${fmtMoney(p, true)}</span>
@@ -2625,6 +3101,7 @@
                 <div class="mono" style="font-size:12.5px;font-weight:600;">${Number(t.lot).toFixed(2)}</div>
               </div>
             </div>
+            ${tagsHtml ? `<div class="tag-row">${tagsHtml}</div>` : ''}
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:11px;color:var(--text-muted);">
               <span>${fmtDateIndo(t.dateTime)}</span>
               <span style="color:var(--cool-blue);font-weight:600;">Detail</span>
@@ -2644,7 +3121,7 @@
               <div class="mono" style="font-weight:700;font-size:14px;">${p.label}</div>
               <div style="font-size:11.5px;color:var(--text-secondary);">${p.desc}</div>
             </div>
-            <span class="${selected ? 'badge-selected' : 'badge-choose'}">${selected ? 'DIPILIH' : 'PILIH'}</span>
+            <span class="${selected ? 'badge-selected' : 'badge-choose'}">${selected ? 'SELECTED' : 'SELECT'}</span>
           </div>
         `;
       }).join('');
@@ -2782,7 +3259,52 @@
       document.getElementById('anMaxDd').textContent = `${stats.maxDdPct.toFixed(2)}%`;
       document.getElementById('anMaxDdAmt').textContent = `-${fmtMoney(stats.maxDdAmt)} Peak to Valley`;
 
+      renderGroupPerformance(stats.sorted, 'anSessionList', t => t.session || 'Untagged', 'No session data yet.', 'linear-gradient(90deg,#38bdf8,#10b981)');
+      renderGroupPerformance(stats.sorted, 'anStrategyList', t => t.strategy || 'No Strategy Tag', 'No strategy data yet.', 'linear-gradient(90deg,#e2e8f0,#38bdf8)');
+      renderGroupPerformance(stats.sorted, 'anEmotionList', t => t.emotion || 'Untagged', 'No psychology/emotion data yet.', 'linear-gradient(90deg,#f59e0b,#10b981)');
       renderPairPerformance(stats.sorted);
+    }
+
+    function renderGroupPerformance(sortedTrades, containerId, keyFn, emptyText, barGradient) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const map = new Map();
+      sortedTrades.forEach(t => {
+        const key = keyFn(t);
+        if (!map.has(key)) map.set(key, { key, count: 0, wins: 0, net: 0 });
+        const item = map.get(key);
+        const p = Number(t.pnl) || 0;
+        item.count++;
+        item.net += p;
+        if (p > 0) item.wins++;
+      });
+
+      const list = [...map.values()].sort((a, b) => b.net - a.net);
+      if (list.length === 0) {
+        el.innerHTML = `<div class="glossy-card" style="padding:18px;text-align:center;color:var(--text-secondary);font-size:12.5px;">${emptyText}</div>`;
+        return;
+      }
+
+      el.innerHTML = list.map(item => {
+        const wr = item.count > 0 ? (item.wins / item.count) * 100 : 0;
+        return `
+          <div class="glossy-card" style="padding:13px 15px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+              <div>
+                <span style="font-weight:700;font-size:14px;">${escapeHtml(item.key)}</span>
+                <span style="font-size:11px;color:var(--text-secondary);margin-left:8px;">${item.count} trades</span>
+              </div>
+              <span class="mono ${item.net >= 0 ? 'c-profit' : 'c-loss'}" style="font-weight:800;font-size:14.5px;">${fmtMoney(item.net, true)}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="flex:1;height:6px;border-radius:999px;background:rgba(148,163,184,0.16);overflow:hidden;">
+                <div style="width:${wr.toFixed(1)}%;height:100%;background:${barGradient};"></div>
+              </div>
+              <span class="mono" style="font-size:11px;color:var(--text-secondary);">WR ${wr.toFixed(0)}%</span>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderMonthlyPerformance(sortedTrades) {
@@ -2806,7 +3328,7 @@
 
       const months = [...map.values()].sort((a, b) => a.key.localeCompare(b.key));
       if (months.length === 0) {
-        svg.innerHTML = `<text x="180" y="85" text-anchor="middle" fill="#64748b" font-size="12">Belum ada data bulanan pada periode ini</text>`;
+        svg.innerHTML = `<text x="180" y="85" text-anchor="middle" fill="#64748b" font-size="12">No monthly data in this period</text>`;
         cardsEl.innerHTML = '';
         return;
       }
@@ -2832,7 +3354,7 @@
       svg.innerHTML = barsHtml;
 
       cardsEl.innerHTML = months.map((m, idx) => {
-        let momText = 'Bulan awal periode';
+        let momText = 'Initial period month';
         if (idx > 0) {
           const prev = months[idx - 1].net;
           const diff = m.net - prev;
@@ -2869,7 +3391,7 @@
 
       const list = [...map.values()].sort((a, b) => b.net - a.net);
       if (list.length === 0) {
-        el.innerHTML = `<div class="glossy-card" style="padding:18px;text-align:center;color:var(--text-secondary);font-size:12.5px;">Belum ada data pair.</div>`;
+        el.innerHTML = `<div class="glossy-card" style="padding:18px;text-align:center;color:var(--text-secondary);font-size:12.5px;">No pair data yet.</div>`;
         return;
       }
 
@@ -2879,7 +3401,7 @@
           <div class="glossy-card" style="padding:13px 15px;margin-bottom:10px;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
               <div>
-                <span class="mono" style="font-weight:800;font-size:14.5px;">${item.pair}</span>
+                <span class="mono" style="font-weight:800;font-size:14.5px;">${escapeHtml(item.pair)}</span>
                 <span style="font-size:11px;color:var(--text-secondary);margin-left:8px;">${item.count} trades • ${item.lot.toFixed(2)} Lot</span>
               </div>
               <span class="mono ${item.net >= 0 ? 'c-profit' : 'c-loss'}" style="font-weight:800;font-size:14.5px;">${fmtMoney(item.net, true)}</span>
@@ -2893,6 +3415,109 @@
           </div>
         `;
       }).join('');
+    }
+
+    function setTradeSession(session, closeAfter = false) {
+      const val = (session || 'London').trim();
+      document.getElementById('tradeSessionInput').value = val;
+      document.getElementById('selectedSessionTitle').textContent = val;
+      if (closeAfter) closeModal('modalSessionSelector');
+    }
+
+    function openSessionSelectorModal() {
+      const current = document.getElementById('tradeSessionInput').value;
+      document.getElementById('sessionCatalogList').innerHTML = SESSION_CATALOG.map(item => {
+        const selected = item.code === current;
+        return `
+          <div class="option-card ${selected ? 'selected' : ''}" onclick="setTradeSession('${item.code}', true)">
+            <div>
+              <div class="mono" style="font-weight:700;font-size:14px;">${item.code}</div>
+              <div style="font-size:11.5px;color:var(--text-secondary);">${item.desc}</div>
+            </div>
+            <span class="${selected ? 'badge-selected' : 'badge-choose'}">${selected ? 'SELECTED' : 'SELECT'}</span>
+          </div>
+        `;
+      }).join('');
+      openModal('modalSessionSelector');
+    }
+
+    function setTradeStrategy(strategy, closeAfter = false) {
+      const val = (strategy || '').trim();
+      document.getElementById('tradeStrategyInput').value = val;
+      document.getElementById('selectedStrategyTitle').textContent = val || 'Select Strategy';
+      if (closeAfter) closeModal('modalStrategySelector');
+    }
+
+    function openStrategySelectorModal() {
+      document.getElementById('strategySearchInput').value = '';
+      renderStrategyCatalog();
+      openModal('modalStrategySelector');
+    }
+
+    function renderStrategyCatalog() {
+      const q = document.getElementById('strategySearchInput').value.trim().toLowerCase();
+      const current = document.getElementById('tradeStrategyInput').value.trim().toLowerCase();
+      const filtered = STRATEGY_CATALOG.filter(item =>
+        !q || item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || item.cat.toLowerCase().includes(q)
+      );
+
+      document.getElementById('strategyCatalogList').innerHTML = filtered.map(item => {
+        const selected = item.name.toLowerCase() === current;
+        return `
+          <div class="option-card ${selected ? 'selected' : ''}" onclick="setTradeStrategy('${escapeHtml(item.name)}', true)">
+            <div>
+              <div style="display:flex;align-items:center;gap:7px;">
+                <span class="mono" style="font-weight:700;font-size:14px;">${escapeHtml(item.name)}</span>
+                <span style="font-size:10px;color:var(--cool-blue);">${escapeHtml(item.cat)}</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--text-secondary);">${escapeHtml(item.desc)}</div>
+            </div>
+            <span class="${selected ? 'badge-selected' : 'badge-choose'}">${selected ? 'SELECTED' : 'SELECT'}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function applyCustomStrategy() {
+      const val = document.getElementById('customStrategyInput').value.trim();
+      if (!val) return;
+      setTradeStrategy(val, true);
+      document.getElementById('customStrategyInput').value = '';
+    }
+
+    function setTradeEmotion(emotion, closeAfter = false) {
+      const val = (emotion || 'Disciplined').trim();
+      document.getElementById('tradeEmotionInput').value = val;
+      document.getElementById('selectedEmotionTitle').textContent = val;
+      if (closeAfter) closeModal('modalEmotionSelector');
+    }
+
+    function openEmotionSelectorModal() {
+      const current = document.getElementById('tradeEmotionInput').value.trim().toLowerCase();
+      document.getElementById('emotionCatalogList').innerHTML = EMOTION_CATALOG.map(item => {
+        const selected = item.name.toLowerCase() === current;
+        const tagColor = item.tag === 'Positive' ? 'var(--profit-green)' : 'var(--amber-warn)';
+        return `
+          <div class="option-card ${selected ? 'selected' : ''}" onclick="setTradeEmotion('${escapeHtml(item.name)}', true)">
+            <div>
+              <div style="display:flex;align-items:center;gap:7px;">
+                <span class="mono" style="font-weight:700;font-size:14px;">${escapeHtml(item.name)}</span>
+                <span style="font-size:10px;color:${tagColor};">${item.tag}</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--text-secondary);">${escapeHtml(item.desc)}</div>
+            </div>
+            <span class="${selected ? 'badge-selected' : 'badge-choose'}">${selected ? 'SELECTED' : 'SELECT'}</span>
+          </div>
+        `;
+      }).join('');
+      openModal('modalEmotionSelector');
+    }
+
+    function applyCustomEmotion() {
+      const val = document.getElementById('customEmotionInput').value.trim();
+      if (!val) return;
+      setTradeEmotion(val, true);
+      document.getElementById('customEmotionInput').value = '';
     }
 
     function openAddTradeModal(tradeToEdit = null) {
@@ -2910,6 +3535,9 @@
         document.getElementById('tradeExit').value = tradeToEdit.exit;
         document.getElementById('tradeDateTime').value = tradeToEdit.dateTime;
         syncDateTimeLabel();
+        setTradeSession(tradeToEdit.session || detectSessionFromDate(tradeToEdit.dateTime), false);
+        setTradeStrategy(tradeToEdit.strategy || '', false);
+        setTradeEmotion(tradeToEdit.emotion || 'Disciplined', false);
         document.getElementById('tradeNotes').value = tradeToEdit.notes || '';
       } else {
         document.getElementById('tradeFormTitle').textContent = 'ADD NEW TRADE';
@@ -2919,8 +3547,12 @@
         setTradeSide('BUY');
         const now = new Date();
         now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-        document.getElementById('tradeDateTime').value = now.toISOString().slice(0, 16);
+        const isoNow = now.toISOString().slice(0, 16);
+        document.getElementById('tradeDateTime').value = isoNow;
         syncDateTimeLabel();
+        setTradeSession(detectSessionFromDate(isoNow), false);
+        setTradeStrategy('', false);
+        setTradeEmotion('Disciplined', false);
       }
       openModal('modalTradeForm');
     }
@@ -2946,7 +3578,7 @@
       const labelEl = document.getElementById('tradeDateTimeLabel');
       if (!labelEl) return;
       if (!val) {
-        labelEl.textContent = 'Pilih Tanggal & Waktu';
+        labelEl.textContent = 'Select Date & Time';
         return;
       }
       const d = new Date(val);
@@ -3002,7 +3634,7 @@
               </div>
               <div style="font-size:11.5px;color:var(--text-secondary);">${item.name}</div>
             </div>
-            <span class="${selected ? 'badge-selected' : 'badge-choose'}">${selected ? 'DIPILIH' : 'PILIH'}</span>
+            <span class="${selected ? 'badge-selected' : 'badge-choose'}">${selected ? 'SELECTED' : 'SELECT'}</span>
           </div>
         `;
       }).join('');
@@ -3013,7 +3645,6 @@
       const found = PAIR_CATALOG.find(p => p.symbol === sym);
       document.getElementById('tradePairInput').value = sym;
       document.getElementById('selectedPairSymbol').textContent = sym;
-      document.getElementById('selectedPairDesc').textContent = found ? found.name : 'Custom Trading Instrument';
       if (closeAfter) closeModal('modalPairSelector');
     }
 
@@ -3038,16 +3669,19 @@
         tp: document.getElementById('tradeTp').value ? parseFloat(document.getElementById('tradeTp').value) : null,
         exit: parseFloat(document.getElementById('tradeExit').value) || 0,
         dateTime: document.getElementById('tradeDateTime').value,
+        session: document.getElementById('tradeSessionInput').value || 'London',
+        strategy: document.getElementById('tradeStrategyInput').value.trim(),
+        emotion: document.getElementById('tradeEmotionInput').value || 'Disciplined',
         notes: document.getElementById('tradeNotes').value.trim()
       };
 
       if (id) {
         const idx = trades.findIndex(t => t.id === id);
         if (idx !== -1) trades[idx] = payload;
-        showToast('Transaksi diperbarui');
+        showToast('Trade updated');
       } else {
         trades.push(payload);
-        showToast('Transaksi ditambahkan');
+        showToast('Trade added');
       }
 
       saveTrades();
@@ -3071,6 +3705,7 @@
       pnlEl.textContent = fmtMoney(p, true);
       pnlEl.className = `mono ${p >= 0 ? 'c-profit' : 'c-loss'}`;
       document.getElementById('detDate').textContent = `${fmtDateIndo(t.dateTime, true)} • ${fmtTime(t.dateTime)}`;
+      document.getElementById('detMetaTags').innerHTML = buildTradeTagsHtml(t);
 
       document.getElementById('detEntry').textContent = t.entry;
       document.getElementById('detExit').textContent = t.exit;
@@ -3085,7 +3720,7 @@
         if (risk > 0) rrText = `1 : ${(reward / risk).toFixed(2)}`;
       }
       document.getElementById('detRr').textContent = rrText;
-      document.getElementById('detNotes').textContent = t.notes || 'Tidak ada catatan trading.';
+      document.getElementById('detNotes').textContent = t.notes || 'No trading notes.';
 
       document.getElementById('detEditBtn').onclick = () => {
         closeModal('modalTradeDetail');
@@ -3098,7 +3733,7 @@
         dashSelectedNodeIdx = null;
         anSelectedNodeIdx = null;
         refreshAllViews();
-        showToast('Transaksi dihapus');
+        showToast('Trade deleted');
       };
 
       openModal('modalTradeDetail');
@@ -3117,7 +3752,7 @@
       saveSettings();
       closeModal('modalPersonalInfo');
       refreshAllViews();
-      showToast('Profil akun disimpan');
+      showToast('Profile saved');
     }
 
     function openCurrencyModal() {
@@ -3130,7 +3765,7 @@
               <div class="mono" style="font-weight:700;font-size:14px;">${c.code}</div>
               <div style="font-size:11.5px;color:var(--text-secondary);">${c.name}</div>
             </div>
-            <span class="${selected ? 'badge-selected' : 'badge-choose'}">${selected ? 'DIPILIH' : 'PILIH'}</span>
+            <span class="${selected ? 'badge-selected' : 'badge-choose'}">${selected ? 'SELECTED' : 'SELECT'}</span>
           </div>
         `;
       }).join('');
@@ -3142,21 +3777,21 @@
       saveSettings();
       closeModal('modalCurrency');
       refreshAllViews();
-      showToast(`Mata uang diubah ke ${code}`);
+      showToast(`Currency changed to ${code}`);
     }
 
     function saveSecurityPin() {
       settings.pin = document.getElementById('inpSecurityPin').value.trim();
       saveSettings();
       closeModal('modalAppSecurity');
-      showToast(settings.pin ? 'PIN keamanan aktif' : 'PIN keamanan dinonaktifkan');
+      showToast(settings.pin ? 'PIN security enabled' : 'PIN security disabled');
     }
 
     function renderThemeOptions() {
       const themes = [
-        { id: 'standard', name: 'Luxury Chrome (Default)', desc: 'Kilau perak metalik & ambien biru dingin seimbang' },
-        { id: 'intense', name: 'High-Gloss Chrome', desc: 'Border perak lebih tegas dengan pencahayaan kuat' },
-        { id: 'minimal', name: 'Stealth Obsidian', desc: 'Hitam pekat minimalis dengan pencahayaan redup' }
+        { id: 'standard', name: 'Luxury Chrome (Default)', desc: 'Balanced metallic silver glow & cool-blue ambient' },
+        { id: 'intense', name: 'High-Gloss Chrome', desc: 'Sharper silver borders with stronger lighting' },
+        { id: 'minimal', name: 'Stealth Obsidian', desc: 'Minimalist pitch black with dimmed lighting' }
       ];
       document.getElementById('themeOptionsList').innerHTML = themes.map(th => {
         const selected = settings.theme === th.id;
@@ -3166,7 +3801,7 @@
               <div style="font-weight:700;font-size:13.5px;">${th.name}</div>
               <div style="font-size:11px;color:var(--text-secondary);">${th.desc}</div>
             </div>
-            <span class="${selected ? 'badge-selected' : 'badge-choose'}">${selected ? 'DIPILIH' : 'PILIH'}</span>
+            <span class="${selected ? 'badge-selected' : 'badge-choose'}">${selected ? 'SELECTED' : 'SELECT'}</span>
           </div>
         `;
       }).join('');
@@ -3177,7 +3812,7 @@
       saveSettings();
       applyTheme();
       renderThemeOptions();
-      showToast('Tema diperbarui');
+      showToast('Theme updated');
     }
 
     function applyTheme() {
@@ -3192,7 +3827,7 @@
       a.href = URL.createObjectURL(blob);
       a.download = `CAPITALFX_Backup_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
-      showToast('Backup JSON diunduh');
+      showToast('JSON backup downloaded');
     }
 
     function importJsonBackup(event) {
@@ -3209,18 +3844,21 @@
           applyTheme();
           closeModal('modalBackupRestore');
           refreshAllViews();
-          showToast('Data jurnal berhasil dipulihkan');
+          showToast('Journal data restored');
         } catch (err) {
-          showToast('Format file backup tidak valid');
+          showToast('Invalid backup file format');
         }
       };
       reader.readAsText(file);
     }
 
     function exportCsvHistory() {
-      const headers = ['ID', 'DateTime', 'Pair', 'Direction', 'Lot', 'Entry', 'StopLoss', 'TakeProfit', 'Exit', 'PnL', 'Notes'];
+      const headers = ['ID', 'DateTime', 'Pair', 'Direction', 'Lot', 'Entry', 'StopLoss', 'TakeProfit', 'Exit', 'PnL', 'Session', 'Strategy', 'Emotion', 'Notes'];
       const rows = getSortedTrades(trades).map(t => [
         t.id, t.dateTime, t.pair, t.side, t.lot, t.entry, t.sl ?? '', t.tp ?? '', t.exit, t.pnl,
+        `"${(t.session || '').replace(/"/g, '""')}"`,
+        `"${(t.strategy || '').replace(/"/g, '""')}"`,
+        `"${(t.emotion || '').replace(/"/g, '""')}"`,
         `"${(t.notes || '').replace(/"/g, '""')}"`
       ]);
       const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
@@ -3229,7 +3867,7 @@
       a.href = URL.createObjectURL(blob);
       a.download = `CAPITALFX_History_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
-      showToast('File CSV diunduh');
+      showToast('CSV file downloaded');
     }
 
     function loadSampleData() {
@@ -3237,7 +3875,7 @@
       saveTrades();
       closeModal('modalPrivacy');
       refreshAllViews();
-      showToast('Data contoh dimuat');
+      showToast('Sample data loaded');
     }
 
     function clearAllTrades() {
@@ -3245,7 +3883,7 @@
       saveTrades();
       closeModal('modalPrivacy');
       refreshAllViews();
-      showToast('Semua data transaksi dihapus');
+      showToast('All trades cleared');
     }
 
     function refreshAllViews() {
@@ -3256,7 +3894,11 @@
     }
 
     window.addEventListener('DOMContentLoaded', initApp);
-    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js'); }
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>

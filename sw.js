@@ -1,10 +1,10 @@
-const CACHE_NAME = 'capitalfx-vault-v2.7';
+const CACHE_NAME = 'capitalfx-vault-v2.8';
 const PRECACHE_URLS = [
   './',
   './index.html',
   './manifest.json',
-  './icon-192.png',
-  './icon-512.png'
+  './icon-192.png?v=2',
+  './icon-512.png?v=2'
 ];
 
 self.addEventListener('install', (event) => {

@@ -1002,6 +1002,7 @@
           </svg>
         </button>
       </div>
+      <button id="vaultCancelBtn" type="button" class="secondary-btn" style="display:none;width:100%;margin-top:14px;" onclick="cancelPinVerification()">CANCEL</button>
     </div>
   </div>
 
@@ -1235,11 +1236,23 @@
         <div id="anCustomDateBox" class="grid-2" style="display:none;margin-top:11px;margin-bottom:0;">
           <div>
             <label class="field-label">FROM DATE</label>
-            <input id="anDateStart" type="date" class="chrome-input" onchange="renderAnalytics()" />
+            <div class="datetime-wrap">
+              <button type="button" class="selector-btn" style="padding:11px 12px;" onclick="openAnalyticsDatePicker('anDateStart')">
+                <span id="anDateStartLabel" style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-secondary);">Select date</span>
+                <span style="font-size:11px;color:var(--text-secondary);flex-shrink:0;">▼</span>
+              </button>
+              <input id="anDateStart" type="date" class="datetime-hidden-input" onchange="syncAnalyticsDateLabels(); renderAnalytics();" oninput="syncAnalyticsDateLabels(); renderAnalytics();" />
+            </div>
           </div>
           <div>
             <label class="field-label">TO DATE</label>
-            <input id="anDateEnd" type="date" class="chrome-input" onchange="renderAnalytics()" />
+            <div class="datetime-wrap">
+              <button type="button" class="selector-btn" style="padding:11px 12px;" onclick="openAnalyticsDatePicker('anDateEnd')">
+                <span id="anDateEndLabel" style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-secondary);">Select date</span>
+                <span style="font-size:11px;color:var(--text-secondary);flex-shrink:0;">▼</span>
+              </button>
+              <input id="anDateEnd" type="date" class="datetime-hidden-input" onchange="syncAnalyticsDateLabels(); renderAnalytics();" oninput="syncAnalyticsDateLabels(); renderAnalytics();" />
+            </div>
           </div>
         </div>
 
@@ -1456,7 +1469,7 @@
             </div>
             <span style="color:var(--text-secondary);font-size:16px;">›</span>
           </div>
-          <div class="settings-row" onclick="openModal('modalPersonalInfo')">
+          <div class="settings-row" onclick="requirePinVerification('Enter your PIN to access Personal Information', () => openModal('modalPersonalInfo'))">
             <div class="settings-row-left">
               <div class="settings-icon-box">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1471,7 +1484,7 @@
             <span style="color:var(--text-secondary);font-size:16px;">›</span>
           </div>
 
-          <div class="settings-row" onclick="openCurrencyModal()">
+          <div class="settings-row" onclick="requirePinVerification('Enter your PIN to access Currency Settings', () => openCurrencyModal('settings'))">
             <div class="settings-row-left">
               <div class="settings-icon-box">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1486,7 +1499,7 @@
             <span style="color:var(--text-secondary);font-size:16px;">›</span>
           </div>
 
-          <div class="settings-row" onclick="signOutFirebase()">
+          <div class="settings-row" onclick="requirePinVerification('Enter your PIN to sign out', () => signOutFirebase())">
             <div class="settings-row-left">
               <div class="settings-icon-box">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1507,7 +1520,7 @@
       <div class="settings-group">
         <div class="section-eyebrow">SECURITY & PRIVACY</div>
         <div class="glossy-card">
-          <div class="settings-row" onclick="openModal('modalAppSecurity')">
+          <div class="settings-row" onclick="requirePinVerification('Enter your current PIN to change security settings', () => openModal('modalAppSecurity'))">
             <div class="settings-row-left">
               <div class="settings-icon-box">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1909,8 +1922,14 @@
       <div id="jrnDateOptionsList" style="max-height:280px;overflow-y:auto;padding-right:2px;margin-bottom:12px;"></div>
       <div style="padding-top:10px;border-top:1px solid rgba(148,163,184,0.16);">
         <label class="field-label">SELECT SPECIFIC CALENDAR DATE</label>
-        <div style="display:flex;gap:8px;">
-          <input id="jrnCustomDateInput" type="date" class="chrome-input" />
+        <div style="display:flex;gap:8px;align-items:center;">
+          <div class="datetime-wrap" style="flex:1;min-width:0;">
+            <button type="button" class="selector-btn" style="padding:11px 12px;" onclick="openCustomJournalDatePicker()">
+              <span id="jrnCustomDateLabel" style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-secondary);">Select date</span>
+              <span style="font-size:11px;color:var(--text-secondary);flex-shrink:0;">▼</span>
+            </button>
+            <input id="jrnCustomDateInput" type="date" class="datetime-hidden-input" onchange="syncCustomJournalDateLabel()" oninput="syncCustomJournalDateLabel()" />
+          </div>
           <button type="button" class="secondary-btn" onclick="applyCustomJournalDate()">APPLY</button>
         </div>
       </div>
@@ -2097,7 +2116,7 @@
       <p style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;">Set a vault PIN to lock your journal on startup. Leave blank to disable PIN lock.</p>
       <div style="margin-bottom:14px;">
         <label class="field-label">SECURITY PIN (4–8 DIGITS)</label>
-        <input id="inpSecurityPin" type="password" inputmode="numeric" maxlength="8" class="chrome-input" placeholder="e.g. 1234" />
+        <input id="inpSecurityPin" type="password" inputmode="numeric" maxlength="8" class="chrome-input" placeholder="Enter 4–8 digit PIN" />
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
         <button class="chrome-btn" onclick="saveSecurityPin()">SAVE PIN</button>
@@ -2791,16 +2810,18 @@
 
     function deleteAccount(accId) {
       if (accounts.length <= 1) return;
-      accounts = accounts.filter(a => a.id !== accId);
-      if (activeAccountId === accId) {
-        activeAccountId = accounts[0].id;
-      }
-      ensureAccountsInitialized();
-      persistLocalState();
-      syncToCloud();
-      renderAccountsManager();
-      refreshAllViews();
-      showToast('Account removed');
+      requirePinVerification('Enter your PIN to remove this account', () => {
+        accounts = accounts.filter(a => a.id !== accId);
+        if (activeAccountId === accId) {
+          activeAccountId = accounts[0].id;
+        }
+        ensureAccountsInitialized();
+        persistLocalState();
+        syncToCloud();
+        renderAccountsManager();
+        refreshAllViews();
+        showToast('Account removed');
+      });
     }
 
     function showToast(msg) {
@@ -2930,6 +2951,7 @@
     let isVaultLocked = false;
     let authResolved = false;
     let hasPromptedInitialPin = false;
+    let pendingPinAction = null;
 
     function updateScreenVisibility() {
       const isHttpOrigin = location.protocol === 'http:' || location.protocol === 'https:';
@@ -2938,20 +2960,51 @@
       const authGate = document.getElementById('authGate');
       const vaultGate = document.getElementById('vaultGate');
       const appShell = document.getElementById('appShell');
+      const cancelBtn = document.getElementById('vaultCancelBtn');
+      const hintEl = document.getElementById('vaultPinHint');
 
       if (needsAuth) {
         if (authGate) authGate.classList.add('locked');
         if (vaultGate) vaultGate.classList.remove('locked');
         if (appShell) appShell.style.display = 'none';
-      } else if (isVaultLocked && settings.pin) {
+      } else if ((isVaultLocked || pendingPinAction) && settings.pin) {
         if (authGate) authGate.classList.remove('locked');
         if (vaultGate) vaultGate.classList.add('locked');
         if (appShell) appShell.style.display = 'none';
+        if (cancelBtn) cancelBtn.style.display = pendingPinAction && !isVaultLocked ? 'block' : 'none';
+        if (hintEl) {
+          hintEl.textContent = (pendingPinAction && !isVaultLocked && pendingPinAction.hint)
+            ? pendingPinAction.hint
+            : 'Enter your security PIN to unlock';
+        }
       } else {
         if (authGate) authGate.classList.remove('locked');
         if (vaultGate) vaultGate.classList.remove('locked');
         if (appShell) appShell.style.display = 'block';
+        if (cancelBtn) cancelBtn.style.display = 'none';
+        if (hintEl) hintEl.textContent = 'Enter your security PIN to unlock';
       }
+    }
+
+    function requirePinVerification(hintText, onVerified) {
+      if (!settings.pin) {
+        if (typeof onVerified === 'function') onVerified();
+        return;
+      }
+      pendingPinAction = {
+        hint: hintText || 'Enter your security PIN to continue',
+        onVerified
+      };
+      enteredPinBuffer = '';
+      renderPinDots(false);
+      updateScreenVisibility();
+    }
+
+    function cancelPinVerification() {
+      pendingPinAction = null;
+      enteredPinBuffer = '';
+      renderPinDots(false);
+      updateScreenVisibility();
     }
 
     function renderPinDots(isError = false) {
@@ -2994,10 +3047,15 @@
 
     function verifyPinBuffer() {
       if (enteredPinBuffer === settings.pin) {
+        const callback = pendingPinAction && typeof pendingPinAction.onVerified === 'function'
+          ? pendingPinAction.onVerified
+          : null;
+        pendingPinAction = null;
         isVaultLocked = false;
         enteredPinBuffer = '';
         renderPinDots(false);
         updateScreenVisibility();
+        if (callback) callback();
       } else {
         renderPinDots(true);
         showToast('Incorrect PIN');
@@ -3347,7 +3405,71 @@
 
       document.getElementById('jrnDateOptionsList').innerHTML = html;
       document.getElementById('jrnCustomDateInput').value = jrnDateFilter !== 'ALL' ? jrnDateFilter : '';
+      syncCustomJournalDateLabel();
       openModal('modalJournalDate');
+    }
+
+    function openCustomJournalDatePicker() {
+      const inp = document.getElementById('jrnCustomDateInput');
+      if (!inp) return;
+      try {
+        if (typeof inp.showPicker === 'function') {
+          inp.showPicker();
+        } else {
+          inp.focus();
+          inp.click();
+        }
+      } catch (err) {
+        inp.focus();
+        inp.click();
+      }
+    }
+
+    function syncCustomJournalDateLabel() {
+      const inp = document.getElementById('jrnCustomDateInput');
+      const lbl = document.getElementById('jrnCustomDateLabel');
+      if (!inp || !lbl) return;
+      if (!inp.value) {
+        lbl.textContent = 'Select date';
+        lbl.style.color = 'var(--text-secondary)';
+        return;
+      }
+      lbl.textContent = fmtDateIndo(`${inp.value}T00:00`, true);
+      lbl.style.color = 'var(--text-primary)';
+    }
+
+    function openAnalyticsDatePicker(inputId) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      try {
+        if (typeof inp.showPicker === 'function') {
+          inp.showPicker();
+        } else {
+          inp.focus();
+          inp.click();
+        }
+      } catch (err) {
+        inp.focus();
+        inp.click();
+      }
+    }
+
+    function syncAnalyticsDateLabels() {
+      [
+        ['anDateStart', 'anDateStartLabel'],
+        ['anDateEnd', 'anDateEndLabel']
+      ].forEach(([inpId, lblId]) => {
+        const inp = document.getElementById(inpId);
+        const lbl = document.getElementById(lblId);
+        if (!inp || !lbl) return;
+        if (!inp.value) {
+          lbl.textContent = 'Select date';
+          lbl.style.color = 'var(--text-secondary)';
+        } else {
+          lbl.textContent = fmtDateIndo(`${inp.value}T00:00`, true);
+          lbl.style.color = 'var(--text-primary)';
+        }
+      });
     }
 
     function selectJournalDate(dateStr) {
@@ -3982,10 +4104,8 @@
       }
       const dd = String(d.getDate()).padStart(2, '0');
       const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const yy = String(d.getFullYear()).slice(-2);
-      const hh = String(d.getHours()).padStart(2, '0');
-      const min = String(d.getMinutes()).padStart(2, '0');
-      labelEl.textContent = `${dd}/${mm}/${yy} ${hh}:${min}`;
+      const yyyy = String(d.getFullYear());
+      labelEl.textContent = `${dd}/${mm}/${yyyy}`;
     }
 
     function setTradeSide(side) {
@@ -4117,17 +4237,21 @@
       document.getElementById('detNotes').textContent = t.notes || 'No trading notes.';
 
       document.getElementById('detEditBtn').onclick = () => {
-        closeModal('modalTradeDetail');
-        openAddTradeModal(t);
+        requirePinVerification('Enter your PIN to edit this trade', () => {
+          closeModal('modalTradeDetail');
+          openAddTradeModal(t);
+        });
       };
       document.getElementById('detDeleteBtn').onclick = () => {
-        trades = trades.filter(item => item.id !== t.id);
-        saveTrades();
-        closeModal('modalTradeDetail');
-        dashSelectedNodeIdx = null;
-        anSelectedNodeIdx = null;
-        refreshAllViews();
-        showToast('Trade deleted');
+        requirePinVerification('Enter your PIN to delete this trade', () => {
+          trades = trades.filter(item => item.id !== t.id);
+          saveTrades();
+          closeModal('modalTradeDetail');
+          dashSelectedNodeIdx = null;
+          anSelectedNodeIdx = null;
+          refreshAllViews();
+          showToast('Trade deleted');
+        });
       };
 
       openModal('modalTradeDetail');
@@ -4189,7 +4313,12 @@
     }
 
     function saveSecurityPin() {
-      settings.pin = document.getElementById('inpSecurityPin').value.trim();
+      const nextPin = document.getElementById('inpSecurityPin').value.trim();
+      if (nextPin && !/^\d{4,8}$/.test(nextPin)) {
+        showToast('PIN must be 4–8 digits');
+        return;
+      }
+      settings.pin = nextPin;
       saveSettings();
       closeModal('modalAppSecurity');
       showToast(settings.pin ? 'PIN security enabled' : 'PIN security disabled');
@@ -4287,11 +4416,13 @@
     }
 
     function clearAllTrades() {
-      trades = [];
-      saveTrades();
-      closeModal('modalPrivacy');
-      refreshAllViews();
-      showToast('All trades cleared');
+      requirePinVerification('Enter your PIN to clear all trades', () => {
+        trades = [];
+        saveTrades();
+        closeModal('modalPrivacy');
+        refreshAllViews();
+        showToast('All trades cleared');
+      });
     }
 
     function refreshAllViews() {

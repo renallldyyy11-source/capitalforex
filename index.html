@@ -773,7 +773,9 @@
       inset: 0;
       z-index: 120;
       background-color: #030305;
-      background-image: radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.14), transparent 60%);
+      background-image:
+        radial-gradient(circle at 50% 14%, rgba(56, 189, 248, 0.18), transparent 52%),
+        radial-gradient(circle at 50% 88%, rgba(148, 163, 184, 0.09), transparent 48%);
       display: none;
       align-items: center;
       justify-content: center;
@@ -837,12 +839,48 @@
     }
 
     /* Luxury Chrome PIN Keypad */
+    .vault-card {
+      width: 100%;
+      max-width: 348px;
+      padding: 30px 22px 24px;
+      text-align: center;
+      border-radius: 28px;
+      background: linear-gradient(170deg, rgba(19, 23, 33, 0.94) 0%, rgba(7, 9, 14, 0.98) 100%);
+      border: 1px solid rgba(226, 232, 240, 0.18);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 28px 64px rgba(0, 0, 0, 0.92),
+        0 0 40px rgba(56, 189, 248, 0.07);
+    }
+
+    .vault-emblem {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 14px;
+      border-radius: 19px;
+      overflow: hidden;
+      background: #050608;
+      box-shadow:
+        0 0 28px rgba(56, 189, 248, 0.22),
+        0 12px 24px rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vault-emblem img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
     .pin-dots-row {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 14px;
-      margin: 18px 0 22px;
+      margin: 20px 0 26px;
       min-height: 18px;
     }
 
@@ -850,22 +888,23 @@
       width: 13px;
       height: 13px;
       border-radius: 50%;
-      background: rgba(148, 163, 184, 0.14);
-      border: 1.5px solid rgba(203, 213, 225, 0.3);
-      transition: all 0.18s ease;
+      border: 1.5px solid rgba(203, 213, 225, 0.34);
+      background: rgba(8, 10, 16, 0.9);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7);
+      transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .pin-dot.filled {
-      background: var(--cool-blue);
-      border-color: #bae6fd;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
-      transform: scale(1.12);
+      background: radial-gradient(circle at 35% 35%, #e0f2fe 0%, #38bdf8 70%, #0284c7 100%);
+      border-color: #e0f2fe;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.75);
+      transform: scale(1.16);
     }
 
     .pin-dot.error {
-      background: var(--loss-red);
+      background: radial-gradient(circle at 35% 35%, #fee2e2 0%, #ef4444 75%);
       border-color: #fecaca;
-      box-shadow: 0 0 12px rgba(239, 68, 68, 0.7);
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.75);
     }
 
     @keyframes pinShake {
@@ -880,42 +919,53 @@
 
     .pin-keypad {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      max-width: 264px;
-      margin: 0 auto 14px;
+      grid-template-columns: repeat(3, 68px);
+      justify-content: center;
+      gap: 14px 18px;
+      margin: 0 auto 8px;
     }
 
     .pin-key {
-      height: 58px;
-      border-radius: 16px;
-      background: linear-gradient(160deg, rgba(28, 33, 46, 0.92), rgba(9, 11, 17, 0.98));
-      border: 1px solid rgba(203, 213, 225, 0.22);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 14px rgba(0, 0, 0, 0.55);
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, rgba(36, 43, 60, 0.94), rgba(9, 11, 17, 0.98));
+      border: 1px solid rgba(226, 232, 240, 0.2);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 8px 18px rgba(0, 0, 0, 0.6);
       color: #f8fafc;
-      font-family: var(--font-mono);
-      font-size: 20px;
-      font-weight: 700;
+      font-family: var(--font-sans);
+      font-size: 23px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       user-select: none;
-      transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
 
     .pin-key:active {
-      transform: scale(0.93);
+      transform: scale(0.92);
       border-color: var(--cool-blue);
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.28);
+      background: radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.24), rgba(12, 16, 26, 0.98));
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 0 18px rgba(56, 189, 248, 0.35);
     }
 
     .pin-key.muted {
-      font-size: 12px;
+      font-family: var(--font-sans);
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
       color: var(--text-secondary);
-      background: rgba(12, 15, 22, 0.85);
+      background: rgba(12, 15, 22, 0.72);
+      border-color: rgba(148, 163, 184, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 12px rgba(0, 0, 0, 0.45);
     }
 
     @media print {
@@ -974,13 +1024,13 @@
 
   <!-- Private Vault Gate -->
   <div id="vaultGate" class="vault-gate">
-    <div class="glossy-card" style="width:100%;max-width:350px;padding:28px 20px 22px;text-align:center;">
-      <div class="brand-emblem" style="width:58px;height:58px;margin:0 auto 14px;border-radius:17px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.4),0 0 24px rgba(56,189,248,0.22);">
-        <span class="chrome-brand" style="font-size:17px;">CFX</span>
+    <div class="vault-card">
+      <div class="vault-emblem">
+        <img src="data:image/webp;base64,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" alt="CFX" />
       </div>
-      <div class="chrome-brand" style="font-size:21px;margin-bottom:4px;">CAPITALFX</div>
-      <div class="section-eyebrow" style="margin-bottom:4px;color:var(--cool-blue);">PRIVATE SECURITY VAULT</div>
-      <p id="vaultPinHint" style="font-size:11.5px;color:var(--text-secondary);margin-bottom:4px;">Enter your security PIN to unlock</p>
+      <div class="chrome-brand" style="font-size:22px;letter-spacing:0.14em;margin-bottom:6px;">CAPITALFX</div>
+      <div class="section-eyebrow" style="margin-bottom:5px;color:var(--cool-blue);letter-spacing:0.18em;">PRIVATE SECURITY VAULT</div>
+      <p id="vaultPinHint" style="font-size:12px;color:var(--text-secondary);margin-bottom:4px;line-height:1.4;">Enter your security PIN to unlock</p>
 
       <div id="pinDotsRow" class="pin-dots-row"></div>
 
@@ -2508,9 +2558,6 @@
       }).catch((err) => {
         console.warn('Firebase write error:', err);
         setCloudStatus('LOCAL ONLY', '#f59e0b');
-        if (err && err.code === 'PERMISSION_DENIED') {
-          showToast('Firebase permission denied — check RTDB Rules');
-        }
       });
     }
 
@@ -2560,9 +2607,6 @@
       }, (err) => {
         console.warn('Firebase read error:', err);
         setCloudStatus('LOCAL ONLY', '#f59e0b');
-        if (err && err.code === 'PERMISSION_DENIED') {
-          showToast('Firebase permission denied — check RTDB Rules');
-        }
       });
     }
 

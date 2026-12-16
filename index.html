@@ -799,14 +799,8 @@
       display: none;
     }
 
-    @keyframes gateFadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
     .vault-gate.locked {
       display: flex;
-      animation: gateFadeIn 0.18s ease-out;
     }
 
     .toast-bar {
@@ -1115,6 +1109,34 @@
     </div>
   </div>
 
+  <script>
+    (function() {
+      try {
+        var isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+        var hasUid = !!localStorage.getItem('capitalfx_auth_uid_v2');
+        var rawSet = localStorage.getItem('capitalfx_settings_v2');
+        var setObj = rawSet ? JSON.parse(rawSet) : {};
+        var pin = setObj && setObj.pin ? String(setObj.pin) : '';
+        if (isHttp && !hasUid) {
+          var ag = document.getElementById('authGate');
+          if (ag) ag.classList.add('locked');
+        } else if (pin) {
+          var vg = document.getElementById('vaultGate');
+          if (vg) vg.classList.add('locked');
+          var row = document.getElementById('pinDotsRow');
+          if (row) {
+            var len = Math.max(4, pin.length);
+            var dots = '';
+            for (var i = 0; i < len; i++) dots += '<span class="pin-dot"></span>';
+            row.innerHTML = dots;
+          }
+        } else {
+          var sh = document.getElementById('appShell');
+          if (sh) sh.style.display = 'block';
+        }
+      } catch (e) {}
+    })();
+  </script>
   <div id="appShell">
   <!-- Top Header -->
   <header class="top-header">

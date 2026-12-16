@@ -550,16 +550,20 @@
       padding: 11px 12px;
       border-radius: 12px;
       background: rgba(6, 8, 13, 0.95);
-      border: 1px solid var(--chrome-border);
+      border: 1.5px solid var(--chrome-border);
       color: var(--text-primary);
       font-family: var(--font-mono);
       font-size: 13px;
       outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: none;
     }
 
     .chrome-input:focus {
       border-color: var(--cool-blue);
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16);
     }
 
     /* Hidden Native Date-Time Input Triggered by Clean Selector Button */
@@ -747,13 +751,12 @@
       position: fixed;
       inset: 0;
       z-index: 80;
-      background: rgba(0, 0, 0, 0.84);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: rgba(2, 3, 6, 0.92);
       display: none;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
-      padding: 16px;
+      overflow: hidden;
+      padding: 14px;
     }
 
     .modal-backdrop.open {
@@ -763,8 +766,10 @@
     .modal-box {
       width: 100%;
       max-width: 480px;
-      max-height: 88vh;
+      max-height: 92%;
       overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       padding: 20px;
     }
 
@@ -968,6 +973,42 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 12px rgba(0, 0, 0, 0.45);
     }
 
+    .chart-segmented {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px;
+      width: 100%;
+      margin-top: 10px;
+      padding: 3px;
+      border-radius: 11px;
+      background: rgba(6, 8, 13, 0.92);
+      border: 1px solid rgba(203, 213, 225, 0.16);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.65);
+    }
+
+    .chart-seg-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 6px 2px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .chart-seg-btn.active {
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.22), rgba(14, 165, 233, 0.1));
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+      box-shadow: 0 2px 10px rgba(56, 189, 248, 0.16);
+    }
+
     @media print {
       .top-header, .bottom-dock, .ambient-glow, .modal-backdrop { display: none !important; }
       body { background: #fff !important; color: #000 !important; }
@@ -1146,15 +1187,15 @@
 
       <!-- Performance Chart -->
       <div class="glossy-card" style="padding:16px;margin-bottom:14px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <div>
-            <div class="section-eyebrow" style="margin-bottom:2px;">BALANCE CURVE</div>
-            <div style="font-size:16px;font-weight:700;">Performance Chart</div>
-          </div>
-          <div class="pill-group" id="dashChartRangePills">
-            <button class="pill-btn active" onclick="setDashChartRange('ALL', this)">ALL</button>
-            <button class="pill-btn" onclick="setDashChartRange('10', this)">LAST 10</button>
-            <button class="pill-btn" onclick="setDashChartRange('5', this)">LAST 5</button>
+        <div>
+          <div class="section-eyebrow" style="margin-bottom:2px;">BALANCE CURVE</div>
+          <div style="font-size:16px;font-weight:700;">Performance Chart</div>
+          <div class="chart-segmented" id="dashChartRangePills">
+            <button class="chart-seg-btn active" onclick="setDashChartRange('ALL', this)">ALL</button>
+            <button class="chart-seg-btn" onclick="setDashChartRange('30', this)">LAST 30</button>
+            <button class="chart-seg-btn" onclick="setDashChartRange('20', this)">LAST 20</button>
+            <button class="chart-seg-btn" onclick="setDashChartRange('10', this)">LAST 10</button>
+            <button class="chart-seg-btn" onclick="setDashChartRange('5', this)">LAST 5</button>
           </div>
         </div>
 
@@ -3214,14 +3255,48 @@
       return pts;
     }
 
+    const chartStateMap = {};
+
+    function handleChartScrub(svgId, clientX) {
+      const st = chartStateMap[svgId];
+      const svg = document.getElementById(svgId);
+      if (!st || !svg || !st.points.length) return;
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width) return;
+      const svgX = ((clientX - rect.left) / rect.width) * st.W;
+      const ratio = Math.max(0, Math.min(1, (svgX - st.padL) / st.plotW));
+      const idx = st.points.length === 1 ? 0 : Math.round(ratio * (st.points.length - 1));
+      if (idx !== st.selectedIdx && typeof window[st.onSelectFnName] === 'function') {
+        window[st.onSelectFnName](idx);
+      }
+    }
+
     function renderInteractiveSvg(svgId, points, selectedIdx, onSelectFnName) {
       const svg = document.getElementById(svgId);
       if (!svg) return;
 
       const W = 360, H = 190;
-      const padL = 56, padR = 14, padT = 16, padB = 28;
+      const padL = 54, padR = 12, padT = 16, padB = 28;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
+
+      chartStateMap[svgId] = { W, padL, plotW, points, selectedIdx, onSelectFnName };
+
+      if (!svg.dataset.scrubBound) {
+        svg.dataset.scrubBound = '1';
+        svg.style.touchAction = 'pan-y';
+        let scrubbing = false;
+        svg.addEventListener('pointerdown', (e) => {
+          scrubbing = true;
+          handleChartScrub(svgId, e.clientX);
+        });
+        svg.addEventListener('pointermove', (e) => {
+          if (!scrubbing) return;
+          handleChartScrub(svgId, e.clientX);
+        });
+        window.addEventListener('pointerup', () => { scrubbing = false; });
+        window.addEventListener('pointercancel', () => { scrubbing = false; });
+      }
 
       const vals = points.map(p => p.bal);
       let minV = Math.min(...vals);
@@ -3239,45 +3314,104 @@
         const ratio = g / 3;
         const val = maxV - ratio * (maxV - minV);
         const y = padT + ratio * plotH;
-        gridHtml += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(148,163,184,0.14)" stroke-dasharray="3,3"/>`;
-        gridHtml += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#cbd5e1" font-family="monospace" font-size="10.5">${fmtCompactAxis(val)}</text>`;
+        gridHtml += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.11)" stroke-dasharray="3,3"/>`;
+        gridHtml += `<text x="${padL - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="10">${fmtCompactAxis(val)}</text>`;
       }
 
+      // Evenly distributed X-axis labels with guaranteed spacing (clean for 1M, 5M, 1Y+)
       let xTicksHtml = '';
-      const step = Math.max(1, Math.ceil((points.length - 1) / 4));
-      const tickIndices = new Set([0, points.length - 1]);
-      for (let i = 0; i < points.length; i += step) tickIndices.add(i);
-      [...tickIndices].sort((a, b) => a - b).forEach(idx => {
+      const rawIndices = points.length <= 5
+        ? points.map((_, i) => i)
+        : [0, 0.25, 0.5, 0.75, 1].map(r => Math.round(r * (points.length - 1)));
+      const uniqueIndices = [...new Set(rawIndices)].sort((a, b) => a - b);
+      let lastTickX = -999;
+      uniqueIndices.forEach((idx, pos) => {
         const x = getX(idx);
+        const isLast = pos === uniqueIndices.length - 1;
+        if (!isLast && pos > 0 && (x - lastTickX) < 52) return;
+        if (isLast && pos > 0 && (x - lastTickX) < 42) return;
+        lastTickX = x;
         const anchor = idx === 0 ? 'start' : (idx === points.length - 1 ? 'end' : 'middle');
-        xTicksHtml += `<text x="${x}" y="${H - 7}" text-anchor="${anchor}" fill="#cbd5e1" font-family="sans-serif" font-size="10">${points[idx].dateShort}</text>`;
+        xTicksHtml += `<text x="${x.toFixed(1)}" y="${H - 7}" text-anchor="${anchor}" fill="#94a3b8" font-family="sans-serif" font-size="10">${points[idx].dateShort}</text>`;
       });
 
       const coords = points.map((p, i) => ({ x: getX(i), y: getY(p.bal), p }));
-      const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+      const buildSmoothPath = (pts) => {
+        if (pts.length <= 1) return pts.length ? `M${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)}` : '';
+        if (pts.length === 2) return `M${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)} L${pts[1].x.toFixed(1)},${pts[1].y.toFixed(1)}`;
+        const n = pts.length;
+        const d = [];
+        const m = new Array(n).fill(0);
+        for (let i = 0; i < n - 1; i++) {
+          const dx = pts[i + 1].x - pts[i].x;
+          d.push(dx !== 0 ? (pts[i + 1].y - pts[i].y) / dx : 0);
+        }
+        m[0] = d[0];
+        m[n - 1] = d[n - 2];
+        for (let i = 1; i < n - 1; i++) {
+          if (d[i - 1] * d[i] <= 0) {
+            m[i] = 0;
+          } else {
+            m[i] = (d[i - 1] + d[i]) / 2;
+          }
+        }
+        for (let i = 0; i < n - 1; i++) {
+          if (Math.abs(d[i]) < 1e-6) {
+            m[i] = 0;
+            m[i + 1] = 0;
+          } else {
+            const a = m[i] / d[i];
+            const b = m[i + 1] / d[i];
+            const s = a * a + b * b;
+            if (s > 9) {
+              const t = 3 / Math.sqrt(s);
+              m[i] = t * a * d[i];
+              m[i + 1] = t * b * d[i];
+            }
+          }
+        }
+        let path = `M${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)}`;
+        for (let i = 0; i < n - 1; i++) {
+          const dx = (pts[i + 1].x - pts[i].x) / 3;
+          const cx1 = pts[i].x + dx;
+          const cy1 = pts[i].y + m[i] * dx;
+          const cx2 = pts[i + 1].x - dx;
+          const cy2 = pts[i + 1].y - m[i + 1] * dx;
+          path += ` C${cx1.toFixed(1)},${cy1.toFixed(1)} ${cx2.toFixed(1)},${cy2.toFixed(1)} ${pts[i + 1].x.toFixed(1)},${pts[i + 1].y.toFixed(1)}`;
+        }
+        return path;
+      };
+      const linePath = buildSmoothPath(coords);
       const areaPath = `${linePath} L${coords[coords.length - 1].x.toFixed(1)},${padT + plotH} L${coords[0].x.toFixed(1)},${padT + plotH} Z`;
 
       const gradId = `${svgId}_grad`;
       let crosshairHtml = '';
       if (selectedIdx !== null && coords[selectedIdx]) {
         const sc = coords[selectedIdx];
+        const selColor = selectedIdx === 0 ? '#38bdf8' : (sc.p.pnl >= 0 ? '#10b981' : '#ef4444');
         crosshairHtml = `
-          <line x1="${sc.x}" y1="${padT}" x2="${sc.x}" y2="${padT + plotH}" stroke="rgba(56,189,248,0.45)" stroke-dasharray="3,3"/>
-          <circle cx="${sc.x}" cy="${sc.y}" r="9" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="1.5"/>
+          <line x1="${sc.x.toFixed(1)}" y1="${padT}" x2="${sc.x.toFixed(1)}" y2="${padT + plotH}" stroke="rgba(56,189,248,0.42)" stroke-dasharray="3,3"/>
+          <circle cx="${sc.x.toFixed(1)}" cy="${sc.y.toFixed(1)}" r="8.5" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="1.4"/>
+          <circle cx="${sc.x.toFixed(1)}" cy="${sc.y.toFixed(1)}" r="4" fill="#05070c" stroke="${selColor}" stroke-width="2.2"/>
         `;
       }
 
+      // Show individual trade nodes only when points <= 16; for larger ranges (1M–1Y+), keep the curve clean
       let nodesHtml = '';
-      coords.forEach((c, i) => {
-        const strokeColor = i === 0 ? '#38bdf8' : (c.p.pnl >= 0 ? '#10b981' : '#ef4444');
-        const r = selectedIdx === i ? 4.8 : 3.6;
-        nodesHtml += `
-          <g style="cursor:pointer;" onclick="${onSelectFnName}(${i})">
-            <circle cx="${c.x}" cy="${c.y}" r="14" fill="transparent"/>
-            <circle cx="${c.x}" cy="${c.y}" r="${r}" fill="#05070c" stroke="${strokeColor}" stroke-width="2.2"/>
-          </g>
-        `;
-      });
+      if (points.length <= 16) {
+        coords.forEach((c, i) => {
+          if (i === selectedIdx) return;
+          const strokeColor = i === 0 ? '#38bdf8' : (c.p.pnl >= 0 ? '#10b981' : '#ef4444');
+          nodesHtml += `
+            <g style="cursor:pointer;" onclick="${onSelectFnName}(${i})">
+              <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="12" fill="transparent"/>
+              <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.1" fill="#05070c" stroke="${strokeColor}" stroke-width="1.9"/>
+            </g>
+          `;
+        });
+      }
+
+      const strokeW = points.length > 60 ? '2.1' : '2.4';
 
       svg.innerHTML = `
         <defs>
@@ -3289,16 +3423,17 @@
         ${gridHtml}
         ${xTicksHtml}
         <path d="${areaPath}" fill="url(#${gradId})"/>
-        <path d="${linePath}" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-        ${crosshairHtml}
+        <path d="${linePath}" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="${linePath}" fill="none" stroke="#38bdf8" stroke-width="${strokeW}" stroke-linecap="round" stroke-linejoin="round"/>
         ${nodesHtml}
+        ${crosshairHtml}
       `;
     }
 
     function setDashChartRange(range, btn) {
       dashChartRange = range;
       dashSelectedNodeIdx = null;
-      document.querySelectorAll('#dashChartRangePills .pill-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#dashChartRangePills .chart-seg-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
       renderDashboard();
     }
